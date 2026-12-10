@@ -57,10 +57,10 @@ RM = /opt/homebrew/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4"
+CMAKE_SOURCE_DIR = "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World"
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build"
+CMAKE_BINARY_DIR = "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build"
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -87,9 +87,9 @@ rebuild_cache/fast: rebuild_cache
 
 # The main all target
 all: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/CMakeFiles" "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build//CMakeFiles/progress.marks"
+	$(CMAKE_COMMAND) -E cmake_progress_start "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build//CMakeFiles/progress.marks"
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 all
-	$(CMAKE_COMMAND) -E cmake_progress_start "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/CMakeFiles" 0
+	$(CMAKE_COMMAND) -E cmake_progress_start "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" 0
 .PHONY : all
 
 # The main clean target
@@ -168,80 +168,80 @@ glfw/fast:
 	$(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build
 .PHONY : glfw/fast
 
-lab4/lab4_character.o: lab4/lab4_character.cpp.o
-.PHONY : lab4/lab4_character.o
+cgproject/lab4_character.o: cgproject/lab4_character.cpp.o
+.PHONY : cgproject/lab4_character.o
 
 # target to build an object file
-lab4/lab4_character.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_character.dir/build.make CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.o
-.PHONY : lab4/lab4_character.cpp.o
+cgproject/lab4_character.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_character.dir/build.make CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.o
+.PHONY : cgproject/lab4_character.cpp.o
 
-lab4/lab4_character.i: lab4/lab4_character.cpp.i
-.PHONY : lab4/lab4_character.i
+cgproject/lab4_character.i: cgproject/lab4_character.cpp.i
+.PHONY : cgproject/lab4_character.i
 
 # target to preprocess a source file
-lab4/lab4_character.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_character.dir/build.make CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.i
-.PHONY : lab4/lab4_character.cpp.i
+cgproject/lab4_character.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_character.dir/build.make CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.i
+.PHONY : cgproject/lab4_character.cpp.i
 
-lab4/lab4_character.s: lab4/lab4_character.cpp.s
-.PHONY : lab4/lab4_character.s
+cgproject/lab4_character.s: cgproject/lab4_character.cpp.s
+.PHONY : cgproject/lab4_character.s
 
 # target to generate assembly for a file
-lab4/lab4_character.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_character.dir/build.make CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.s
-.PHONY : lab4/lab4_character.cpp.s
+cgproject/lab4_character.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_character.dir/build.make CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.s
+.PHONY : cgproject/lab4_character.cpp.s
 
-lab4/lab4_skeleton.o: lab4/lab4_skeleton.cpp.o
-.PHONY : lab4/lab4_skeleton.o
+cgproject/lab4_skeleton.o: cgproject/lab4_skeleton.cpp.o
+.PHONY : cgproject/lab4_skeleton.o
 
 # target to build an object file
-lab4/lab4_skeleton.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_skeleton.dir/build.make CMakeFiles/lab4_skeleton.dir/lab4/lab4_skeleton.cpp.o
-.PHONY : lab4/lab4_skeleton.cpp.o
+cgproject/lab4_skeleton.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_skeleton.dir/build.make CMakeFiles/lab4_skeleton.dir/cgproject/lab4_skeleton.cpp.o
+.PHONY : cgproject/lab4_skeleton.cpp.o
 
-lab4/lab4_skeleton.i: lab4/lab4_skeleton.cpp.i
-.PHONY : lab4/lab4_skeleton.i
+cgproject/lab4_skeleton.i: cgproject/lab4_skeleton.cpp.i
+.PHONY : cgproject/lab4_skeleton.i
 
 # target to preprocess a source file
-lab4/lab4_skeleton.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_skeleton.dir/build.make CMakeFiles/lab4_skeleton.dir/lab4/lab4_skeleton.cpp.i
-.PHONY : lab4/lab4_skeleton.cpp.i
+cgproject/lab4_skeleton.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_skeleton.dir/build.make CMakeFiles/lab4_skeleton.dir/cgproject/lab4_skeleton.cpp.i
+.PHONY : cgproject/lab4_skeleton.cpp.i
 
-lab4/lab4_skeleton.s: lab4/lab4_skeleton.cpp.s
-.PHONY : lab4/lab4_skeleton.s
+cgproject/lab4_skeleton.s: cgproject/lab4_skeleton.cpp.s
+.PHONY : cgproject/lab4_skeleton.s
 
 # target to generate assembly for a file
-lab4/lab4_skeleton.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_skeleton.dir/build.make CMakeFiles/lab4_skeleton.dir/lab4/lab4_skeleton.cpp.s
-.PHONY : lab4/lab4_skeleton.cpp.s
+cgproject/lab4_skeleton.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_skeleton.dir/build.make CMakeFiles/lab4_skeleton.dir/cgproject/lab4_skeleton.cpp.s
+.PHONY : cgproject/lab4_skeleton.cpp.s
 
-lab4/render/shader.o: lab4/render/shader.cpp.o
-.PHONY : lab4/render/shader.o
+cgproject/render/shader.o: cgproject/render/shader.cpp.o
+.PHONY : cgproject/render/shader.o
 
 # target to build an object file
-lab4/render/shader.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_skeleton.dir/build.make CMakeFiles/lab4_skeleton.dir/lab4/render/shader.cpp.o
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_character.dir/build.make CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.o
-.PHONY : lab4/render/shader.cpp.o
+cgproject/render/shader.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_skeleton.dir/build.make CMakeFiles/lab4_skeleton.dir/cgproject/render/shader.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_character.dir/build.make CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.o
+.PHONY : cgproject/render/shader.cpp.o
 
-lab4/render/shader.i: lab4/render/shader.cpp.i
-.PHONY : lab4/render/shader.i
+cgproject/render/shader.i: cgproject/render/shader.cpp.i
+.PHONY : cgproject/render/shader.i
 
 # target to preprocess a source file
-lab4/render/shader.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_skeleton.dir/build.make CMakeFiles/lab4_skeleton.dir/lab4/render/shader.cpp.i
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_character.dir/build.make CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.i
-.PHONY : lab4/render/shader.cpp.i
+cgproject/render/shader.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_skeleton.dir/build.make CMakeFiles/lab4_skeleton.dir/cgproject/render/shader.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_character.dir/build.make CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.i
+.PHONY : cgproject/render/shader.cpp.i
 
-lab4/render/shader.s: lab4/render/shader.cpp.s
-.PHONY : lab4/render/shader.s
+cgproject/render/shader.s: cgproject/render/shader.cpp.s
+.PHONY : cgproject/render/shader.s
 
 # target to generate assembly for a file
-lab4/render/shader.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_skeleton.dir/build.make CMakeFiles/lab4_skeleton.dir/lab4/render/shader.cpp.s
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_character.dir/build.make CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.s
-.PHONY : lab4/render/shader.cpp.s
+cgproject/render/shader.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_skeleton.dir/build.make CMakeFiles/lab4_skeleton.dir/cgproject/render/shader.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_character.dir/build.make CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.s
+.PHONY : cgproject/render/shader.cpp.s
 
 # Help Target
 help:
@@ -255,15 +255,15 @@ help:
 	@echo "... glfw"
 	@echo "... lab4_character"
 	@echo "... lab4_skeleton"
-	@echo "... lab4/lab4_character.o"
-	@echo "... lab4/lab4_character.i"
-	@echo "... lab4/lab4_character.s"
-	@echo "... lab4/lab4_skeleton.o"
-	@echo "... lab4/lab4_skeleton.i"
-	@echo "... lab4/lab4_skeleton.s"
-	@echo "... lab4/render/shader.o"
-	@echo "... lab4/render/shader.i"
-	@echo "... lab4/render/shader.s"
+	@echo "... cgproject/lab4_character.o"
+	@echo "... cgproject/lab4_character.i"
+	@echo "... cgproject/lab4_character.s"
+	@echo "... cgproject/lab4_skeleton.o"
+	@echo "... cgproject/lab4_skeleton.i"
+	@echo "... cgproject/lab4_skeleton.s"
+	@echo "... cgproject/render/shader.o"
+	@echo "... cgproject/render/shader.i"
+	@echo "... cgproject/render/shader.s"
 .PHONY : help
 
 

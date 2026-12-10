@@ -53,10 +53,10 @@ RM = /opt/homebrew/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4"
+CMAKE_SOURCE_DIR = "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World"
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build"
+CMAKE_BINARY_DIR = "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build"
 
 # Include any dependencies generated for this target.
 include external/glad-3.3/CMakeFiles/glad.dir/depend.make
@@ -73,18 +73,18 @@ external/glad-3.3/CMakeFiles/glad.dir/codegen:
 .PHONY : external/glad-3.3/CMakeFiles/glad.dir/codegen
 
 external/glad-3.3/CMakeFiles/glad.dir/src/gl.c.o: external/glad-3.3/CMakeFiles/glad.dir/flags.make
-external/glad-3.3/CMakeFiles/glad.dir/src/gl.c.o: /Users/botond/Uni/Y3/Computer\ Graphics/Labs/lab4/external/glad-3.3/src/gl.c
+external/glad-3.3/CMakeFiles/glad.dir/src/gl.c.o: /Users/botond/Uni/Y3/Computer\ Graphics/Project/Tracing\ the\ Unbounded\ World/external/glad-3.3/src/gl.c
 external/glad-3.3/CMakeFiles/glad.dir/src/gl.c.o: external/glad-3.3/CMakeFiles/glad.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_1) "Building C object external/glad-3.3/CMakeFiles/glad.dir/src/gl.c.o"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glad-3.3" && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT external/glad-3.3/CMakeFiles/glad.dir/src/gl.c.o -MF CMakeFiles/glad.dir/src/gl.c.o.d -o CMakeFiles/glad.dir/src/gl.c.o -c "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/external/glad-3.3/src/gl.c"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_1) "Building C object external/glad-3.3/CMakeFiles/glad.dir/src/gl.c.o"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glad-3.3" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT external/glad-3.3/CMakeFiles/glad.dir/src/gl.c.o -MF CMakeFiles/glad.dir/src/gl.c.o.d -o CMakeFiles/glad.dir/src/gl.c.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glad-3.3/src/gl.c"
 
 external/glad-3.3/CMakeFiles/glad.dir/src/gl.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/glad.dir/src/gl.c.i"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glad-3.3" && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/external/glad-3.3/src/gl.c" > CMakeFiles/glad.dir/src/gl.c.i
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glad-3.3" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glad-3.3/src/gl.c" > CMakeFiles/glad.dir/src/gl.c.i
 
 external/glad-3.3/CMakeFiles/glad.dir/src/gl.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/glad.dir/src/gl.c.s"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glad-3.3" && /usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/external/glad-3.3/src/gl.c" -o CMakeFiles/glad.dir/src/gl.c.s
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glad-3.3" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glad-3.3/src/gl.c" -o CMakeFiles/glad.dir/src/gl.c.s
 
 # Object files for target glad
 glad_OBJECTS = \
@@ -93,21 +93,22 @@ glad_OBJECTS = \
 # External object files for target glad
 glad_EXTERNAL_OBJECTS =
 
-libglad.dylib: external/glad-3.3/CMakeFiles/glad.dir/src/gl.c.o
-libglad.dylib: external/glad-3.3/CMakeFiles/glad.dir/build.make
-libglad.dylib: external/glad-3.3/CMakeFiles/glad.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_2) "Linking C shared library ../../libglad.dylib"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glad-3.3" && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/glad.dir/link.txt --verbose=$(VERBOSE)
+libglad.a: external/glad-3.3/CMakeFiles/glad.dir/src/gl.c.o
+libglad.a: external/glad-3.3/CMakeFiles/glad.dir/build.make
+libglad.a: external/glad-3.3/CMakeFiles/glad.dir/link.txt
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_2) "Linking C static library ../../libglad.a"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glad-3.3" && $(CMAKE_COMMAND) -P CMakeFiles/glad.dir/cmake_clean_target.cmake
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glad-3.3" && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/glad.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
-external/glad-3.3/CMakeFiles/glad.dir/build: libglad.dylib
+external/glad-3.3/CMakeFiles/glad.dir/build: libglad.a
 .PHONY : external/glad-3.3/CMakeFiles/glad.dir/build
 
 external/glad-3.3/CMakeFiles/glad.dir/clean:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glad-3.3" && $(CMAKE_COMMAND) -P CMakeFiles/glad.dir/cmake_clean.cmake
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glad-3.3" && $(CMAKE_COMMAND) -P CMakeFiles/glad.dir/cmake_clean.cmake
 .PHONY : external/glad-3.3/CMakeFiles/glad.dir/clean
 
 external/glad-3.3/CMakeFiles/glad.dir/depend:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build" && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4" "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/external/glad-3.3" "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build" "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glad-3.3" "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glad-3.3/CMakeFiles/glad.dir/DependInfo.cmake" "--color=$(COLOR)" glad
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World" "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glad-3.3" "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glad-3.3" "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glad-3.3/CMakeFiles/glad.dir/DependInfo.cmake" "--color=$(COLOR)" glad
 .PHONY : external/glad-3.3/CMakeFiles/glad.dir/depend
 

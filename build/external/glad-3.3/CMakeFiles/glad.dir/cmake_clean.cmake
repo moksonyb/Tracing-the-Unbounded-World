@@ -1,5 +1,5 @@
 file(REMOVE_RECURSE
-  "../../libglad.dylib"
+  "../../libglad.a"
   "../../libglad.pdb"
   "CMakeFiles/glad.dir/src/gl.c.o"
   "CMakeFiles/glad.dir/src/gl.c.o.d"

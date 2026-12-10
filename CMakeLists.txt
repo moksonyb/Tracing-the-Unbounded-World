@@ -21,6 +21,9 @@ add_executable(lab4_skeleton
 	cgproject/lab4_skeleton.cpp
 	cgproject/render/shader.cpp
 )
+target_compile_definitions(lab4_skeleton PRIVATE
+	CGPROJECT_ASSET_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/cgproject\"
+)
 target_link_libraries(lab4_skeleton
 	${OPENGL_LIBRARY}
 	glfw
@@ -30,6 +33,9 @@ target_link_libraries(lab4_skeleton
 add_executable(lab4_character
 	cgproject/lab4_character.cpp
 	cgproject/render/shader.cpp
+)
+target_compile_definitions(lab4_character PRIVATE
+	CGPROJECT_ASSET_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/cgproject\"
 )
 target_link_libraries(lab4_character
 	${OPENGL_LIBRARY}

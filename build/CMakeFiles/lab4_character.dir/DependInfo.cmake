@@ -8,8 +8,8 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/lab4/lab4_character.cpp" "CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.o" "gcc" "CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.o.d"
-  "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/lab4/render/shader.cpp" "CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.o" "gcc" "CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.o.d"
+  "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/cgproject/lab4_character.cpp" "CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.o" "gcc" "CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.o.d"
+  "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/cgproject/render/shader.cpp" "CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.o" "gcc" "CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.o.d"
   )
 
 # Targets to which this target links which contain Fortran sources.

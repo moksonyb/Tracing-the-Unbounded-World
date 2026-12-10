@@ -1,8 +1,8 @@
 file(REMOVE_RECURSE
-  "CMakeFiles/lab4_skeleton.dir/lab4/lab4_skeleton.cpp.o"
-  "CMakeFiles/lab4_skeleton.dir/lab4/lab4_skeleton.cpp.o.d"
-  "CMakeFiles/lab4_skeleton.dir/lab4/render/shader.cpp.o"
-  "CMakeFiles/lab4_skeleton.dir/lab4/render/shader.cpp.o.d"
+  "CMakeFiles/lab4_skeleton.dir/cgproject/lab4_skeleton.cpp.o"
+  "CMakeFiles/lab4_skeleton.dir/cgproject/lab4_skeleton.cpp.o.d"
+  "CMakeFiles/lab4_skeleton.dir/cgproject/render/shader.cpp.o"
+  "CMakeFiles/lab4_skeleton.dir/cgproject/render/shader.cpp.o.d"
   "lab4_skeleton"
   "lab4_skeleton.pdb"
 )

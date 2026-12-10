@@ -53,10 +53,10 @@ RM = /opt/homebrew/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4"
+CMAKE_SOURCE_DIR = "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World"
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build"
+CMAKE_BINARY_DIR = "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build"
 
 # Include any dependencies generated for this target.
 include CMakeFiles/lab4_character.dir/depend.make
@@ -72,49 +72,49 @@ include CMakeFiles/lab4_character.dir/flags.make
 CMakeFiles/lab4_character.dir/codegen:
 .PHONY : CMakeFiles/lab4_character.dir/codegen
 
-CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.o: CMakeFiles/lab4_character.dir/flags.make
-CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.o: /Users/botond/Uni/Y3/Computer\ Graphics/Labs/lab4/lab4/lab4_character.cpp
-CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.o: CMakeFiles/lab4_character.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.o -MF CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.o.d -o CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.o -c "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/lab4/lab4_character.cpp"
+CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.o: CMakeFiles/lab4_character.dir/flags.make
+CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.o: /Users/botond/Uni/Y3/Computer\ Graphics/Project/Tracing\ the\ Unbounded\ World/cgproject/lab4_character.cpp
+CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.o: CMakeFiles/lab4_character.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.o"
+	/opt/homebrew/bin/aarch64-apple-darwin25-g++-16 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.o -MF CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.o.d -o CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/cgproject/lab4_character.cpp"
 
-CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/lab4/lab4_character.cpp" > CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.i
+CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.i"
+	/opt/homebrew/bin/aarch64-apple-darwin25-g++-16 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/cgproject/lab4_character.cpp" > CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.i
 
-CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/lab4/lab4_character.cpp" -o CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.s
+CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.s"
+	/opt/homebrew/bin/aarch64-apple-darwin25-g++-16 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/cgproject/lab4_character.cpp" -o CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.s
 
-CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.o: CMakeFiles/lab4_character.dir/flags.make
-CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.o: /Users/botond/Uni/Y3/Computer\ Graphics/Labs/lab4/lab4/render/shader.cpp
-CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.o: CMakeFiles/lab4_character.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.o -MF CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.o.d -o CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.o -c "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/lab4/render/shader.cpp"
+CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.o: CMakeFiles/lab4_character.dir/flags.make
+CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.o: /Users/botond/Uni/Y3/Computer\ Graphics/Project/Tracing\ the\ Unbounded\ World/cgproject/render/shader.cpp
+CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.o: CMakeFiles/lab4_character.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.o"
+	/opt/homebrew/bin/aarch64-apple-darwin25-g++-16 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.o -MF CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.o.d -o CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/cgproject/render/shader.cpp"
 
-CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/lab4/render/shader.cpp" > CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.i
+CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.i"
+	/opt/homebrew/bin/aarch64-apple-darwin25-g++-16 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/cgproject/render/shader.cpp" > CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.i
 
-CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/lab4/render/shader.cpp" -o CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.s
+CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.s"
+	/opt/homebrew/bin/aarch64-apple-darwin25-g++-16 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/cgproject/render/shader.cpp" -o CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.s
 
 # Object files for target lab4_character
 lab4_character_OBJECTS = \
-"CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.o" \
-"CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.o"
+"CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.o" \
+"CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.o"
 
 # External object files for target lab4_character
 lab4_character_EXTERNAL_OBJECTS =
 
-lab4_character: CMakeFiles/lab4_character.dir/lab4/lab4_character.cpp.o
-lab4_character: CMakeFiles/lab4_character.dir/lab4/render/shader.cpp.o
+lab4_character: CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.o
+lab4_character: CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.o
 lab4_character: CMakeFiles/lab4_character.dir/build.make
 lab4_character: libglfw.3.1.dylib
-lab4_character: libglad.dylib
+lab4_character: libglad.a
 lab4_character: CMakeFiles/lab4_character.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Linking CXX executable lab4_character"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Linking CXX executable lab4_character"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/lab4_character.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
@@ -126,6 +126,6 @@ CMakeFiles/lab4_character.dir/clean:
 .PHONY : CMakeFiles/lab4_character.dir/clean
 
 CMakeFiles/lab4_character.dir/depend:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build" && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4" "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4" "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build" "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build" "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/CMakeFiles/lab4_character.dir/DependInfo.cmake" "--color=$(COLOR)" lab4_character
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World" "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World" "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles/lab4_character.dir/DependInfo.cmake" "--color=$(COLOR)" lab4_character
 .PHONY : CMakeFiles/lab4_character.dir/depend
 

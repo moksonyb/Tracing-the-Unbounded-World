@@ -57,10 +57,10 @@ RM = /opt/homebrew/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4"
+CMAKE_SOURCE_DIR = "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World"
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build"
+CMAKE_BINARY_DIR = "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build"
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -87,14 +87,14 @@ rebuild_cache/fast: rebuild_cache
 
 # The main all target
 all: cmake_check_build_system
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build" && $(CMAKE_COMMAND) -E cmake_progress_start "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/CMakeFiles" "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external//CMakeFiles/progress.marks"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build" && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 external/all
-	$(CMAKE_COMMAND) -E cmake_progress_start "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/CMakeFiles" 0
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(CMAKE_COMMAND) -E cmake_progress_start "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external//CMakeFiles/progress.marks"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 external/all
+	$(CMAKE_COMMAND) -E cmake_progress_start "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" 0
 .PHONY : all
 
 # The main clean target
 clean:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build" && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 external/clean
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 external/clean
 .PHONY : clean
 
 # The main clean target
@@ -103,17 +103,17 @@ clean/fast: clean
 
 # Prepare targets for installation.
 preinstall: all
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build" && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 external/preinstall
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 external/preinstall
 .PHONY : preinstall
 
 # Prepare targets for installation.
 preinstall/fast:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build" && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 external/preinstall
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 external/preinstall
 .PHONY : preinstall/fast
 
 # clear depends
 depend:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build" && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 .PHONY : depend
 
 # Help Target
@@ -135,6 +135,6 @@ help:
 # No rule that depends on this can have commands that come from listfiles
 # because they might be regenerated.
 cmake_check_build_system:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build" && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
 .PHONY : cmake_check_build_system
 

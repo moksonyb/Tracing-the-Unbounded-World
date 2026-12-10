@@ -490,10 +490,11 @@ struct MyBot {
 		return res;
 	}
 
-	void initialize() {
-		// Modify your path if needed
-		if (!loadModel(model, "../lab4/model/bot/bot.gltf")) {
-			return;
+	bool initialize() {
+		const std::string modelPath =
+			std::string(CGPROJECT_ASSET_DIR) + "/model/bot/bot.gltf";
+		if (!loadModel(model, modelPath.c_str())) {
+			return false;
 		}
 
 		// Prepare animation data 
@@ -514,6 +515,7 @@ struct MyBot {
         
         globalTransforms = globalNodeTransforms;
         skeleton.initialize();
+		return true;
 	}
 
 	void render(glm::mat4 cameraMatrix) {
@@ -572,7 +574,11 @@ int main(void)
 
 	// Our 3D character
 	MyBot bot;
-	bot.initialize();
+	if (!bot.initialize()) {
+		glfwDestroyWindow(window);
+		glfwTerminate();
+		return -1;
+	}
 
 	// Camera setup
     glm::mat4 viewMatrix, projectionMatrix;

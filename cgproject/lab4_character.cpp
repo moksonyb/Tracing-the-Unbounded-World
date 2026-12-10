@@ -384,10 +384,10 @@ struct MyBot {
 		return res;
 	}
 
-	void initialize() {
-		// Modify your path if needed
-		if (!loadModel(model, "../lab4/model/bot/bot.gltf")) {
-			return;
+	bool initialize() {
+		const std::string assetDir = CGPROJECT_ASSET_DIR;
+		if (!loadModel(model, (assetDir + "/model/bot/bot.gltf").c_str())) {
+			return false;
 		}
 
 		// Prepare buffers for rendering 
@@ -400,10 +400,13 @@ struct MyBot {
 		animationObjects = prepareAnimation(model);
 
 		// Create and compile our GLSL program from the shaders
-		programID = LoadShadersFromFile("../lab4/shader/bot.vert", "../lab4/shader/bot.frag");
+		programID = LoadShadersFromFile(
+			(assetDir + "/shader/bot.vert").c_str(),
+			(assetDir + "/shader/bot.frag").c_str());
 		if (programID == 0)
 		{
 			std::cerr << "Failed to load shaders." << std::endl;
+			return false;
 		}
 
 		// Get a handle for GLSL variables
@@ -411,6 +414,7 @@ struct MyBot {
 		jointMatricesID = glGetUniformLocation(programID, "jointMatrices");
 		lightPositionID = glGetUniformLocation(programID, "lightPosition");
 		lightIntensityID = glGetUniformLocation(programID, "lightIntensity");
+		return true;
 	}
 
 	void bindMesh(std::vector<PrimitiveObject> &primitiveObjects,
@@ -627,7 +631,11 @@ int main(void)
 
 	// Our 3D character
 	MyBot bot;
-	bot.initialize();
+	if (!bot.initialize()) {
+		glfwDestroyWindow(window);
+		glfwTerminate();
+		return -1;
+	}
 
 	// Camera setup
     glm::mat4 viewMatrix, projectionMatrix;

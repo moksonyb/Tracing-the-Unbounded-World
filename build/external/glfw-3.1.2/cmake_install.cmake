@@ -1,4 +1,4 @@
-# Install script for directory: /Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/external/glfw-3.1.2
+# Install script for directory: /Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -12,7 +12,7 @@ if(NOT DEFINED CMAKE_INSTALL_CONFIG_NAME)
     string(REGEX REPLACE "^[^A-Za-z0-9_]+" ""
            CMAKE_INSTALL_CONFIG_NAME "${BUILD_TYPE}")
   else()
-    set(CMAKE_INSTALL_CONFIG_NAME "")
+    set(CMAKE_INSTALL_CONFIG_NAME "Debug")
   endif()
   message(STATUS "Install configuration: \"${CMAKE_INSTALL_CONFIG_NAME}\"")
 endif()
@@ -39,13 +39,13 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for each subdirectory.
-  include("/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glfw-3.1.2/src/cmake_install.cmake")
+  include("/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src/cmake_install.cmake")
 
 endif()
 
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
 if(CMAKE_INSTALL_LOCAL_ONLY)
-  file(WRITE "/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glfw-3.1.2/install_local_manifest.txt"
+  file(WRITE "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/install_local_manifest.txt"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")
 endif()
