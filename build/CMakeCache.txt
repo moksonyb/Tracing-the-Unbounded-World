@@ -31,8 +31,10 @@ CMAKE_BUILD_TYPE:STRING=Debug
 //Enable/Disable color output during build.
 CMAKE_COLOR_MAKEFILE:BOOL=ON
 
-//CXX compiler
-CMAKE_CXX_COMPILER:STRING=/opt/homebrew/bin/aarch64-apple-darwin25-g++-16
+//Full path to the compiler used for language <LANG>. Set by CMake
+// during compiler detection on the first configure; users may
+// override on the command line to select a specific toolchain.
+CMAKE_CXX_COMPILER:FILEPATH=/opt/homebrew/bin/aarch64-apple-darwin25-g++-16
 
 //A wrapper around 'ar' adding the appropriate '--plugin' option
 // for the GCC compiler
@@ -57,8 +59,10 @@ CMAKE_CXX_FLAGS_RELEASE:STRING=-O3 -DNDEBUG
 //Flags used by the CXX compiler during RELWITHDEBINFO builds.
 CMAKE_CXX_FLAGS_RELWITHDEBINFO:STRING=-O2 -g -DNDEBUG
 
-//C compiler
-CMAKE_C_COMPILER:STRING=/opt/homebrew/bin/aarch64-apple-darwin25-gcc-16
+//Full path to the compiler used for language <LANG>. Set by CMake
+// during compiler detection on the first configure; users may
+// override on the command line to select a specific toolchain.
+CMAKE_C_COMPILER:FILEPATH=/opt/homebrew/bin/aarch64-apple-darwin25-gcc-16
 
 //A wrapper around 'ar' adding the appropriate '--plugin' option
 // for the GCC compiler
@@ -146,6 +150,25 @@ CMAKE_NM:FILEPATH=/usr/bin/nm
 
 //Path to a program.
 CMAKE_OBJCOPY:FILEPATH=CMAKE_OBJCOPY-NOTFOUND
+
+//OBJC compiler
+CMAKE_OBJC_COMPILER:FILEPATH=/usr/bin/clang
+
+//Flags used by the Objective-C compiler during all build types.
+CMAKE_OBJC_FLAGS:STRING=
+
+//Flags used by the Objective-C compiler during DEBUG builds.
+CMAKE_OBJC_FLAGS_DEBUG:STRING=-g
+
+//Flags used by the Objective-C compiler during MINSIZEREL builds.
+CMAKE_OBJC_FLAGS_MINSIZEREL:STRING=-Os -DNDEBUG
+
+//Flags used by the Objective-C compiler during RELEASE builds.
+CMAKE_OBJC_FLAGS_RELEASE:STRING=-O3 -DNDEBUG
+
+//Flags used by the Objective-C compiler during RELWITHDEBINFO
+// builds.
+CMAKE_OBJC_FLAGS_RELWITHDEBINFO:STRING=-O2 -g -DNDEBUG
 
 //Path to a program.
 CMAKE_OBJDUMP:FILEPATH=/usr/bin/objdump
@@ -446,6 +469,18 @@ CMAKE_NM-ADVANCED:INTERNAL=1
 CMAKE_NUMBER_OF_MAKEFILES:INTERNAL=5
 //ADVANCED property for variable: CMAKE_OBJCOPY
 CMAKE_OBJCOPY-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: CMAKE_OBJC_COMPILER
+CMAKE_OBJC_COMPILER-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: CMAKE_OBJC_FLAGS
+CMAKE_OBJC_FLAGS-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: CMAKE_OBJC_FLAGS_DEBUG
+CMAKE_OBJC_FLAGS_DEBUG-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: CMAKE_OBJC_FLAGS_MINSIZEREL
+CMAKE_OBJC_FLAGS_MINSIZEREL-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: CMAKE_OBJC_FLAGS_RELEASE
+CMAKE_OBJC_FLAGS_RELEASE-ADVANCED:INTERNAL=1
+//ADVANCED property for variable: CMAKE_OBJC_FLAGS_RELWITHDEBINFO
+CMAKE_OBJC_FLAGS_RELWITHDEBINFO-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: CMAKE_OBJDUMP
 CMAKE_OBJDUMP-ADVANCED:INTERNAL=1
 //Platform information initialized

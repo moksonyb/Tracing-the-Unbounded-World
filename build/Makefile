@@ -143,6 +143,19 @@ lab4_character/fast:
 .PHONY : lab4_character/fast
 
 #=============================================================================
+# Target rules for targets named lab2_building
+
+# Build rule for target.
+lab2_building: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 lab2_building
+.PHONY : lab2_building
+
+# fast build rule for target.
+lab2_building/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab2_building.dir/build.make CMakeFiles/lab2_building.dir/build
+.PHONY : lab2_building/fast
+
+#=============================================================================
 # Target rules for targets named glad
 
 # Build rule for target.
@@ -167,6 +180,30 @@ glfw: cmake_check_build_system
 glfw/fast:
 	$(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build
 .PHONY : glfw/fast
+
+cgproject/lab2_building.o: cgproject/lab2_building.cpp.o
+.PHONY : cgproject/lab2_building.o
+
+# target to build an object file
+cgproject/lab2_building.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab2_building.dir/build.make CMakeFiles/lab2_building.dir/cgproject/lab2_building.cpp.o
+.PHONY : cgproject/lab2_building.cpp.o
+
+cgproject/lab2_building.i: cgproject/lab2_building.cpp.i
+.PHONY : cgproject/lab2_building.i
+
+# target to preprocess a source file
+cgproject/lab2_building.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab2_building.dir/build.make CMakeFiles/lab2_building.dir/cgproject/lab2_building.cpp.i
+.PHONY : cgproject/lab2_building.cpp.i
+
+cgproject/lab2_building.s: cgproject/lab2_building.cpp.s
+.PHONY : cgproject/lab2_building.s
+
+# target to generate assembly for a file
+cgproject/lab2_building.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab2_building.dir/build.make CMakeFiles/lab2_building.dir/cgproject/lab2_building.cpp.s
+.PHONY : cgproject/lab2_building.cpp.s
 
 cgproject/lab4_character.o: cgproject/lab4_character.cpp.o
 .PHONY : cgproject/lab4_character.o
@@ -223,6 +260,7 @@ cgproject/render/shader.o: cgproject/render/shader.cpp.o
 cgproject/render/shader.cpp.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_skeleton.dir/build.make CMakeFiles/lab4_skeleton.dir/cgproject/render/shader.cpp.o
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_character.dir/build.make CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab2_building.dir/build.make CMakeFiles/lab2_building.dir/cgproject/render/shader.cpp.o
 .PHONY : cgproject/render/shader.cpp.o
 
 cgproject/render/shader.i: cgproject/render/shader.cpp.i
@@ -232,6 +270,7 @@ cgproject/render/shader.i: cgproject/render/shader.cpp.i
 cgproject/render/shader.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_skeleton.dir/build.make CMakeFiles/lab4_skeleton.dir/cgproject/render/shader.cpp.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_character.dir/build.make CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab2_building.dir/build.make CMakeFiles/lab2_building.dir/cgproject/render/shader.cpp.i
 .PHONY : cgproject/render/shader.cpp.i
 
 cgproject/render/shader.s: cgproject/render/shader.cpp.s
@@ -241,6 +280,7 @@ cgproject/render/shader.s: cgproject/render/shader.cpp.s
 cgproject/render/shader.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_skeleton.dir/build.make CMakeFiles/lab4_skeleton.dir/cgproject/render/shader.cpp.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_character.dir/build.make CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab2_building.dir/build.make CMakeFiles/lab2_building.dir/cgproject/render/shader.cpp.s
 .PHONY : cgproject/render/shader.cpp.s
 
 # Help Target
@@ -253,8 +293,12 @@ help:
 	@echo "... rebuild_cache"
 	@echo "... glad"
 	@echo "... glfw"
+	@echo "... lab2_building"
 	@echo "... lab4_character"
 	@echo "... lab4_skeleton"
+	@echo "... cgproject/lab2_building.o"
+	@echo "... cgproject/lab2_building.i"
+	@echo "... cgproject/lab2_building.s"
 	@echo "... cgproject/lab4_character.o"
 	@echo "... cgproject/lab4_character.i"
 	@echo "... cgproject/lab4_character.s"

@@ -75,170 +75,170 @@ external/glfw-3.1.2/src/CMakeFiles/glfw.dir/codegen:
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/context.c.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/flags.make
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/context.c.o: /Users/botond/Uni/Y3/Computer\ Graphics/Project/Tracing\ the\ Unbounded\ World/external/glfw-3.1.2/src/context.c
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/context.c.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_1) "Building C object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/context.c.o"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/context.c.o -MF CMakeFiles/glfw.dir/context.c.o.d -o CMakeFiles/glfw.dir/context.c.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/context.c"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_1) "Building OBJC object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/context.c.o"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) -x objective-c $(OBJC_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/context.c.o -MF CMakeFiles/glfw.dir/context.c.o.d -o CMakeFiles/glfw.dir/context.c.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/context.c"
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/context.c.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/glfw.dir/context.c.i"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/context.c" > CMakeFiles/glfw.dir/context.c.i
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing OBJC source to CMakeFiles/glfw.dir/context.c.i"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/context.c" > CMakeFiles/glfw.dir/context.c.i
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/context.c.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/glfw.dir/context.c.s"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/context.c" -o CMakeFiles/glfw.dir/context.c.s
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling OBJC source to assembly CMakeFiles/glfw.dir/context.c.s"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/context.c" -o CMakeFiles/glfw.dir/context.c.s
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/init.c.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/flags.make
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/init.c.o: /Users/botond/Uni/Y3/Computer\ Graphics/Project/Tracing\ the\ Unbounded\ World/external/glfw-3.1.2/src/init.c
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/init.c.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_2) "Building C object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/init.c.o"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/init.c.o -MF CMakeFiles/glfw.dir/init.c.o.d -o CMakeFiles/glfw.dir/init.c.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/init.c"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_2) "Building OBJC object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/init.c.o"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) -x objective-c $(OBJC_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/init.c.o -MF CMakeFiles/glfw.dir/init.c.o.d -o CMakeFiles/glfw.dir/init.c.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/init.c"
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/init.c.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/glfw.dir/init.c.i"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/init.c" > CMakeFiles/glfw.dir/init.c.i
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing OBJC source to CMakeFiles/glfw.dir/init.c.i"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/init.c" > CMakeFiles/glfw.dir/init.c.i
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/init.c.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/glfw.dir/init.c.s"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/init.c" -o CMakeFiles/glfw.dir/init.c.s
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling OBJC source to assembly CMakeFiles/glfw.dir/init.c.s"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/init.c" -o CMakeFiles/glfw.dir/init.c.s
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/input.c.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/flags.make
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/input.c.o: /Users/botond/Uni/Y3/Computer\ Graphics/Project/Tracing\ the\ Unbounded\ World/external/glfw-3.1.2/src/input.c
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/input.c.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Building C object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/input.c.o"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/input.c.o -MF CMakeFiles/glfw.dir/input.c.o.d -o CMakeFiles/glfw.dir/input.c.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/input.c"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Building OBJC object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/input.c.o"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) -x objective-c $(OBJC_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/input.c.o -MF CMakeFiles/glfw.dir/input.c.o.d -o CMakeFiles/glfw.dir/input.c.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/input.c"
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/input.c.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/glfw.dir/input.c.i"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/input.c" > CMakeFiles/glfw.dir/input.c.i
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing OBJC source to CMakeFiles/glfw.dir/input.c.i"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/input.c" > CMakeFiles/glfw.dir/input.c.i
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/input.c.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/glfw.dir/input.c.s"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/input.c" -o CMakeFiles/glfw.dir/input.c.s
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling OBJC source to assembly CMakeFiles/glfw.dir/input.c.s"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/input.c" -o CMakeFiles/glfw.dir/input.c.s
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/monitor.c.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/flags.make
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/monitor.c.o: /Users/botond/Uni/Y3/Computer\ Graphics/Project/Tracing\ the\ Unbounded\ World/external/glfw-3.1.2/src/monitor.c
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/monitor.c.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_4) "Building C object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/monitor.c.o"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/monitor.c.o -MF CMakeFiles/glfw.dir/monitor.c.o.d -o CMakeFiles/glfw.dir/monitor.c.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/monitor.c"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_4) "Building OBJC object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/monitor.c.o"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) -x objective-c $(OBJC_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/monitor.c.o -MF CMakeFiles/glfw.dir/monitor.c.o.d -o CMakeFiles/glfw.dir/monitor.c.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/monitor.c"
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/monitor.c.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/glfw.dir/monitor.c.i"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/monitor.c" > CMakeFiles/glfw.dir/monitor.c.i
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing OBJC source to CMakeFiles/glfw.dir/monitor.c.i"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/monitor.c" > CMakeFiles/glfw.dir/monitor.c.i
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/monitor.c.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/glfw.dir/monitor.c.s"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/monitor.c" -o CMakeFiles/glfw.dir/monitor.c.s
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling OBJC source to assembly CMakeFiles/glfw.dir/monitor.c.s"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/monitor.c" -o CMakeFiles/glfw.dir/monitor.c.s
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/window.c.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/flags.make
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/window.c.o: /Users/botond/Uni/Y3/Computer\ Graphics/Project/Tracing\ the\ Unbounded\ World/external/glfw-3.1.2/src/window.c
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/window.c.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_5) "Building C object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/window.c.o"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/window.c.o -MF CMakeFiles/glfw.dir/window.c.o.d -o CMakeFiles/glfw.dir/window.c.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/window.c"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_5) "Building OBJC object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/window.c.o"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) -x objective-c $(OBJC_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/window.c.o -MF CMakeFiles/glfw.dir/window.c.o.d -o CMakeFiles/glfw.dir/window.c.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/window.c"
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/window.c.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/glfw.dir/window.c.i"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/window.c" > CMakeFiles/glfw.dir/window.c.i
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing OBJC source to CMakeFiles/glfw.dir/window.c.i"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/window.c" > CMakeFiles/glfw.dir/window.c.i
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/window.c.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/glfw.dir/window.c.s"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/window.c" -o CMakeFiles/glfw.dir/window.c.s
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling OBJC source to assembly CMakeFiles/glfw.dir/window.c.s"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/window.c" -o CMakeFiles/glfw.dir/window.c.s
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_init.m.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/flags.make
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_init.m.o: /Users/botond/Uni/Y3/Computer\ Graphics/Project/Tracing\ the\ Unbounded\ World/external/glfw-3.1.2/src/cocoa_init.m
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_init.m.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_6) "Building C object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_init.m.o"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_init.m.o -MF CMakeFiles/glfw.dir/cocoa_init.m.o.d -o CMakeFiles/glfw.dir/cocoa_init.m.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/cocoa_init.m"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_6) "Building OBJC object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_init.m.o"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) -x objective-c $(OBJC_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_init.m.o -MF CMakeFiles/glfw.dir/cocoa_init.m.o.d -o CMakeFiles/glfw.dir/cocoa_init.m.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/cocoa_init.m"
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_init.m.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/glfw.dir/cocoa_init.m.i"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/cocoa_init.m" > CMakeFiles/glfw.dir/cocoa_init.m.i
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing OBJC source to CMakeFiles/glfw.dir/cocoa_init.m.i"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/cocoa_init.m" > CMakeFiles/glfw.dir/cocoa_init.m.i
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_init.m.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/glfw.dir/cocoa_init.m.s"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/cocoa_init.m" -o CMakeFiles/glfw.dir/cocoa_init.m.s
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling OBJC source to assembly CMakeFiles/glfw.dir/cocoa_init.m.s"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/cocoa_init.m" -o CMakeFiles/glfw.dir/cocoa_init.m.s
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_monitor.m.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/flags.make
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_monitor.m.o: /Users/botond/Uni/Y3/Computer\ Graphics/Project/Tracing\ the\ Unbounded\ World/external/glfw-3.1.2/src/cocoa_monitor.m
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_monitor.m.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_7) "Building C object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_monitor.m.o"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_monitor.m.o -MF CMakeFiles/glfw.dir/cocoa_monitor.m.o.d -o CMakeFiles/glfw.dir/cocoa_monitor.m.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/cocoa_monitor.m"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_7) "Building OBJC object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_monitor.m.o"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) -x objective-c $(OBJC_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_monitor.m.o -MF CMakeFiles/glfw.dir/cocoa_monitor.m.o.d -o CMakeFiles/glfw.dir/cocoa_monitor.m.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/cocoa_monitor.m"
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_monitor.m.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/glfw.dir/cocoa_monitor.m.i"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/cocoa_monitor.m" > CMakeFiles/glfw.dir/cocoa_monitor.m.i
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing OBJC source to CMakeFiles/glfw.dir/cocoa_monitor.m.i"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/cocoa_monitor.m" > CMakeFiles/glfw.dir/cocoa_monitor.m.i
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_monitor.m.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/glfw.dir/cocoa_monitor.m.s"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/cocoa_monitor.m" -o CMakeFiles/glfw.dir/cocoa_monitor.m.s
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling OBJC source to assembly CMakeFiles/glfw.dir/cocoa_monitor.m.s"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/cocoa_monitor.m" -o CMakeFiles/glfw.dir/cocoa_monitor.m.s
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_window.m.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/flags.make
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_window.m.o: /Users/botond/Uni/Y3/Computer\ Graphics/Project/Tracing\ the\ Unbounded\ World/external/glfw-3.1.2/src/cocoa_window.m
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_window.m.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_8) "Building C object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_window.m.o"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_window.m.o -MF CMakeFiles/glfw.dir/cocoa_window.m.o.d -o CMakeFiles/glfw.dir/cocoa_window.m.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/cocoa_window.m"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_8) "Building OBJC object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_window.m.o"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) -x objective-c $(OBJC_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_window.m.o -MF CMakeFiles/glfw.dir/cocoa_window.m.o.d -o CMakeFiles/glfw.dir/cocoa_window.m.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/cocoa_window.m"
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_window.m.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/glfw.dir/cocoa_window.m.i"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/cocoa_window.m" > CMakeFiles/glfw.dir/cocoa_window.m.i
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing OBJC source to CMakeFiles/glfw.dir/cocoa_window.m.i"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/cocoa_window.m" > CMakeFiles/glfw.dir/cocoa_window.m.i
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_window.m.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/glfw.dir/cocoa_window.m.s"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/cocoa_window.m" -o CMakeFiles/glfw.dir/cocoa_window.m.s
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling OBJC source to assembly CMakeFiles/glfw.dir/cocoa_window.m.s"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/cocoa_window.m" -o CMakeFiles/glfw.dir/cocoa_window.m.s
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/iokit_joystick.m.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/flags.make
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/iokit_joystick.m.o: /Users/botond/Uni/Y3/Computer\ Graphics/Project/Tracing\ the\ Unbounded\ World/external/glfw-3.1.2/src/iokit_joystick.m
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/iokit_joystick.m.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_9) "Building C object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/iokit_joystick.m.o"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/iokit_joystick.m.o -MF CMakeFiles/glfw.dir/iokit_joystick.m.o.d -o CMakeFiles/glfw.dir/iokit_joystick.m.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/iokit_joystick.m"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_9) "Building OBJC object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/iokit_joystick.m.o"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) -x objective-c $(OBJC_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/iokit_joystick.m.o -MF CMakeFiles/glfw.dir/iokit_joystick.m.o.d -o CMakeFiles/glfw.dir/iokit_joystick.m.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/iokit_joystick.m"
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/iokit_joystick.m.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/glfw.dir/iokit_joystick.m.i"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/iokit_joystick.m" > CMakeFiles/glfw.dir/iokit_joystick.m.i
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing OBJC source to CMakeFiles/glfw.dir/iokit_joystick.m.i"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/iokit_joystick.m" > CMakeFiles/glfw.dir/iokit_joystick.m.i
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/iokit_joystick.m.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/glfw.dir/iokit_joystick.m.s"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/iokit_joystick.m" -o CMakeFiles/glfw.dir/iokit_joystick.m.s
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling OBJC source to assembly CMakeFiles/glfw.dir/iokit_joystick.m.s"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/iokit_joystick.m" -o CMakeFiles/glfw.dir/iokit_joystick.m.s
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/mach_time.c.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/flags.make
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/mach_time.c.o: /Users/botond/Uni/Y3/Computer\ Graphics/Project/Tracing\ the\ Unbounded\ World/external/glfw-3.1.2/src/mach_time.c
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/mach_time.c.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_10) "Building C object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/mach_time.c.o"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/mach_time.c.o -MF CMakeFiles/glfw.dir/mach_time.c.o.d -o CMakeFiles/glfw.dir/mach_time.c.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/mach_time.c"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_10) "Building OBJC object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/mach_time.c.o"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) -x objective-c $(OBJC_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/mach_time.c.o -MF CMakeFiles/glfw.dir/mach_time.c.o.d -o CMakeFiles/glfw.dir/mach_time.c.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/mach_time.c"
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/mach_time.c.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/glfw.dir/mach_time.c.i"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/mach_time.c" > CMakeFiles/glfw.dir/mach_time.c.i
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing OBJC source to CMakeFiles/glfw.dir/mach_time.c.i"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/mach_time.c" > CMakeFiles/glfw.dir/mach_time.c.i
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/mach_time.c.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/glfw.dir/mach_time.c.s"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/mach_time.c" -o CMakeFiles/glfw.dir/mach_time.c.s
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling OBJC source to assembly CMakeFiles/glfw.dir/mach_time.c.s"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/mach_time.c" -o CMakeFiles/glfw.dir/mach_time.c.s
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/posix_tls.c.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/flags.make
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/posix_tls.c.o: /Users/botond/Uni/Y3/Computer\ Graphics/Project/Tracing\ the\ Unbounded\ World/external/glfw-3.1.2/src/posix_tls.c
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/posix_tls.c.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_11) "Building C object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/posix_tls.c.o"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/posix_tls.c.o -MF CMakeFiles/glfw.dir/posix_tls.c.o.d -o CMakeFiles/glfw.dir/posix_tls.c.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/posix_tls.c"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_11) "Building OBJC object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/posix_tls.c.o"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) -x objective-c $(OBJC_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/posix_tls.c.o -MF CMakeFiles/glfw.dir/posix_tls.c.o.d -o CMakeFiles/glfw.dir/posix_tls.c.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/posix_tls.c"
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/posix_tls.c.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/glfw.dir/posix_tls.c.i"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/posix_tls.c" > CMakeFiles/glfw.dir/posix_tls.c.i
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing OBJC source to CMakeFiles/glfw.dir/posix_tls.c.i"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/posix_tls.c" > CMakeFiles/glfw.dir/posix_tls.c.i
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/posix_tls.c.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/glfw.dir/posix_tls.c.s"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/posix_tls.c" -o CMakeFiles/glfw.dir/posix_tls.c.s
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling OBJC source to assembly CMakeFiles/glfw.dir/posix_tls.c.s"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/posix_tls.c" -o CMakeFiles/glfw.dir/posix_tls.c.s
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/nsgl_context.m.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/flags.make
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/nsgl_context.m.o: /Users/botond/Uni/Y3/Computer\ Graphics/Project/Tracing\ the\ Unbounded\ World/external/glfw-3.1.2/src/nsgl_context.m
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/nsgl_context.m.o: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_12) "Building C object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/nsgl_context.m.o"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/nsgl_context.m.o -MF CMakeFiles/glfw.dir/nsgl_context.m.o.d -o CMakeFiles/glfw.dir/nsgl_context.m.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/nsgl_context.m"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_12) "Building OBJC object external/glfw-3.1.2/src/CMakeFiles/glfw.dir/nsgl_context.m.o"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) -x objective-c $(OBJC_FLAGS) -MD -MT external/glfw-3.1.2/src/CMakeFiles/glfw.dir/nsgl_context.m.o -MF CMakeFiles/glfw.dir/nsgl_context.m.o.d -o CMakeFiles/glfw.dir/nsgl_context.m.o -c "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/nsgl_context.m"
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/nsgl_context.m.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing C source to CMakeFiles/glfw.dir/nsgl_context.m.i"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/nsgl_context.m" > CMakeFiles/glfw.dir/nsgl_context.m.i
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing OBJC source to CMakeFiles/glfw.dir/nsgl_context.m.i"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -E "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/nsgl_context.m" > CMakeFiles/glfw.dir/nsgl_context.m.i
 
 external/glfw-3.1.2/src/CMakeFiles/glfw.dir/nsgl_context.m.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling C source to assembly CMakeFiles/glfw.dir/nsgl_context.m.s"
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/nsgl_context.m" -o CMakeFiles/glfw.dir/nsgl_context.m.s
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling OBJC source to assembly CMakeFiles/glfw.dir/nsgl_context.m.s"
+	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && /usr/bin/clang $(OBJC_DEFINES) $(OBJC_INCLUDES) $(OBJC_FLAGS) -S "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src/nsgl_context.m" -o CMakeFiles/glfw.dir/nsgl_context.m.s
 
 # Object files for target glfw
 glfw_OBJECTS = \
@@ -272,7 +272,7 @@ libglfw.3.1.dylib: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/posix_tls.c.o
 libglfw.3.1.dylib: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/nsgl_context.m.o
 libglfw.3.1.dylib: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make
 libglfw.3.1.dylib: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_13) "Linking C shared library ../../../libglfw.dylib"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_13) "Linking OBJC shared library ../../../libglfw.dylib"
 	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/glfw.dir/link.txt --verbose=$(VERBOSE)
 	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" && $(CMAKE_COMMAND) -E cmake_symlink_library ../../../libglfw.3.1.dylib ../../../libglfw.3.dylib ../../../libglfw.dylib
 

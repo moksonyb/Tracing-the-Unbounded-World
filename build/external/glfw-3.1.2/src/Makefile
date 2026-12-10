@@ -138,22 +138,6 @@ cocoa_init.m.o:
 	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_init.m.o
 .PHONY : cocoa_init.m.o
 
-cocoa_init.i: cocoa_init.m.i
-.PHONY : cocoa_init.i
-
-# target to preprocess a source file
-cocoa_init.m.i:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_init.m.i
-.PHONY : cocoa_init.m.i
-
-cocoa_init.s: cocoa_init.m.s
-.PHONY : cocoa_init.s
-
-# target to generate assembly for a file
-cocoa_init.m.s:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_init.m.s
-.PHONY : cocoa_init.m.s
-
 cocoa_monitor.o: cocoa_monitor.m.o
 .PHONY : cocoa_monitor.o
 
@@ -161,22 +145,6 @@ cocoa_monitor.o: cocoa_monitor.m.o
 cocoa_monitor.m.o:
 	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_monitor.m.o
 .PHONY : cocoa_monitor.m.o
-
-cocoa_monitor.i: cocoa_monitor.m.i
-.PHONY : cocoa_monitor.i
-
-# target to preprocess a source file
-cocoa_monitor.m.i:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_monitor.m.i
-.PHONY : cocoa_monitor.m.i
-
-cocoa_monitor.s: cocoa_monitor.m.s
-.PHONY : cocoa_monitor.s
-
-# target to generate assembly for a file
-cocoa_monitor.m.s:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_monitor.m.s
-.PHONY : cocoa_monitor.m.s
 
 cocoa_window.o: cocoa_window.m.o
 .PHONY : cocoa_window.o
@@ -186,22 +154,6 @@ cocoa_window.m.o:
 	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_window.m.o
 .PHONY : cocoa_window.m.o
 
-cocoa_window.i: cocoa_window.m.i
-.PHONY : cocoa_window.i
-
-# target to preprocess a source file
-cocoa_window.m.i:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_window.m.i
-.PHONY : cocoa_window.m.i
-
-cocoa_window.s: cocoa_window.m.s
-.PHONY : cocoa_window.s
-
-# target to generate assembly for a file
-cocoa_window.m.s:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/cocoa_window.m.s
-.PHONY : cocoa_window.m.s
-
 context.o: context.c.o
 .PHONY : context.o
 
@@ -209,22 +161,6 @@ context.o: context.c.o
 context.c.o:
 	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/context.c.o
 .PHONY : context.c.o
-
-context.i: context.c.i
-.PHONY : context.i
-
-# target to preprocess a source file
-context.c.i:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/context.c.i
-.PHONY : context.c.i
-
-context.s: context.c.s
-.PHONY : context.s
-
-# target to generate assembly for a file
-context.c.s:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/context.c.s
-.PHONY : context.c.s
 
 init.o: init.c.o
 .PHONY : init.o
@@ -234,22 +170,6 @@ init.c.o:
 	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/init.c.o
 .PHONY : init.c.o
 
-init.i: init.c.i
-.PHONY : init.i
-
-# target to preprocess a source file
-init.c.i:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/init.c.i
-.PHONY : init.c.i
-
-init.s: init.c.s
-.PHONY : init.s
-
-# target to generate assembly for a file
-init.c.s:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/init.c.s
-.PHONY : init.c.s
-
 input.o: input.c.o
 .PHONY : input.o
 
@@ -257,22 +177,6 @@ input.o: input.c.o
 input.c.o:
 	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/input.c.o
 .PHONY : input.c.o
-
-input.i: input.c.i
-.PHONY : input.i
-
-# target to preprocess a source file
-input.c.i:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/input.c.i
-.PHONY : input.c.i
-
-input.s: input.c.s
-.PHONY : input.s
-
-# target to generate assembly for a file
-input.c.s:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/input.c.s
-.PHONY : input.c.s
 
 iokit_joystick.o: iokit_joystick.m.o
 .PHONY : iokit_joystick.o
@@ -282,22 +186,6 @@ iokit_joystick.m.o:
 	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/iokit_joystick.m.o
 .PHONY : iokit_joystick.m.o
 
-iokit_joystick.i: iokit_joystick.m.i
-.PHONY : iokit_joystick.i
-
-# target to preprocess a source file
-iokit_joystick.m.i:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/iokit_joystick.m.i
-.PHONY : iokit_joystick.m.i
-
-iokit_joystick.s: iokit_joystick.m.s
-.PHONY : iokit_joystick.s
-
-# target to generate assembly for a file
-iokit_joystick.m.s:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/iokit_joystick.m.s
-.PHONY : iokit_joystick.m.s
-
 mach_time.o: mach_time.c.o
 .PHONY : mach_time.o
 
@@ -305,22 +193,6 @@ mach_time.o: mach_time.c.o
 mach_time.c.o:
 	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/mach_time.c.o
 .PHONY : mach_time.c.o
-
-mach_time.i: mach_time.c.i
-.PHONY : mach_time.i
-
-# target to preprocess a source file
-mach_time.c.i:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/mach_time.c.i
-.PHONY : mach_time.c.i
-
-mach_time.s: mach_time.c.s
-.PHONY : mach_time.s
-
-# target to generate assembly for a file
-mach_time.c.s:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/mach_time.c.s
-.PHONY : mach_time.c.s
 
 monitor.o: monitor.c.o
 .PHONY : monitor.o
@@ -330,22 +202,6 @@ monitor.c.o:
 	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/monitor.c.o
 .PHONY : monitor.c.o
 
-monitor.i: monitor.c.i
-.PHONY : monitor.i
-
-# target to preprocess a source file
-monitor.c.i:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/monitor.c.i
-.PHONY : monitor.c.i
-
-monitor.s: monitor.c.s
-.PHONY : monitor.s
-
-# target to generate assembly for a file
-monitor.c.s:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/monitor.c.s
-.PHONY : monitor.c.s
-
 nsgl_context.o: nsgl_context.m.o
 .PHONY : nsgl_context.o
 
@@ -353,22 +209,6 @@ nsgl_context.o: nsgl_context.m.o
 nsgl_context.m.o:
 	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/nsgl_context.m.o
 .PHONY : nsgl_context.m.o
-
-nsgl_context.i: nsgl_context.m.i
-.PHONY : nsgl_context.i
-
-# target to preprocess a source file
-nsgl_context.m.i:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/nsgl_context.m.i
-.PHONY : nsgl_context.m.i
-
-nsgl_context.s: nsgl_context.m.s
-.PHONY : nsgl_context.s
-
-# target to generate assembly for a file
-nsgl_context.m.s:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/nsgl_context.m.s
-.PHONY : nsgl_context.m.s
 
 posix_tls.o: posix_tls.c.o
 .PHONY : posix_tls.o
@@ -378,22 +218,6 @@ posix_tls.c.o:
 	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/posix_tls.c.o
 .PHONY : posix_tls.c.o
 
-posix_tls.i: posix_tls.c.i
-.PHONY : posix_tls.i
-
-# target to preprocess a source file
-posix_tls.c.i:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/posix_tls.c.i
-.PHONY : posix_tls.c.i
-
-posix_tls.s: posix_tls.c.s
-.PHONY : posix_tls.s
-
-# target to generate assembly for a file
-posix_tls.c.s:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/posix_tls.c.s
-.PHONY : posix_tls.c.s
-
 window.o: window.c.o
 .PHONY : window.o
 
@@ -401,22 +225,6 @@ window.o: window.c.o
 window.c.o:
 	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/window.c.o
 .PHONY : window.c.o
-
-window.i: window.c.i
-.PHONY : window.i
-
-# target to preprocess a source file
-window.c.i:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/window.c.i
-.PHONY : window.c.i
-
-window.s: window.c.s
-.PHONY : window.s
-
-# target to generate assembly for a file
-window.c.s:
-	cd "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build" && $(MAKE) $(MAKESILENT) -f external/glfw-3.1.2/src/CMakeFiles/glfw.dir/build.make external/glfw-3.1.2/src/CMakeFiles/glfw.dir/window.c.s
-.PHONY : window.c.s
 
 # Help Target
 help:
@@ -428,41 +236,17 @@ help:
 	@echo "... rebuild_cache"
 	@echo "... glfw"
 	@echo "... cocoa_init.o"
-	@echo "... cocoa_init.i"
-	@echo "... cocoa_init.s"
 	@echo "... cocoa_monitor.o"
-	@echo "... cocoa_monitor.i"
-	@echo "... cocoa_monitor.s"
 	@echo "... cocoa_window.o"
-	@echo "... cocoa_window.i"
-	@echo "... cocoa_window.s"
 	@echo "... context.o"
-	@echo "... context.i"
-	@echo "... context.s"
 	@echo "... init.o"
-	@echo "... init.i"
-	@echo "... init.s"
 	@echo "... input.o"
-	@echo "... input.i"
-	@echo "... input.s"
 	@echo "... iokit_joystick.o"
-	@echo "... iokit_joystick.i"
-	@echo "... iokit_joystick.s"
 	@echo "... mach_time.o"
-	@echo "... mach_time.i"
-	@echo "... mach_time.s"
 	@echo "... monitor.o"
-	@echo "... monitor.i"
-	@echo "... monitor.s"
 	@echo "... nsgl_context.o"
-	@echo "... nsgl_context.i"
-	@echo "... nsgl_context.s"
 	@echo "... posix_tls.o"
-	@echo "... posix_tls.i"
-	@echo "... posix_tls.s"
 	@echo "... window.o"
-	@echo "... window.i"
-	@echo "... window.s"
 .PHONY : help
 
 

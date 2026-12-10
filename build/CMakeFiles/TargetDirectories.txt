@@ -1,5 +1,6 @@
 /Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles/lab4_skeleton.dir
 /Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles/lab4_character.dir
+/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles/lab2_building.dir
 /Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles/edit_cache.dir
 /Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles/rebuild_cache.dir
 /Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/CMakeFiles/edit_cache.dir

@@ -1,0 +1,593 @@
+#include <glad/gl.h>
+#include <GLFW/glfw3.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+
+#include <render/shader.h>
+
+#define STB_IMAGE_IMPLEMENTATION
+#include <stb_image.h>
+
+#include <vector>
+#include <iostream>
+#include <string>
+#define _USE_MATH_DEFINES
+#include <math.h>
+
+static GLFWwindow *window;
+static void key_callback(GLFWwindow *window, int key, int scancode, int action, int mode);
+
+// OpenGL camera view parameters
+static glm::vec3 eye_center;
+static glm::vec3 lookat(0, 0, 0);
+static glm::vec3 up(0, 1, 0);
+
+// View control 
+static float viewAzimuth = 0.f;
+static float viewPolar = 0.f;
+static float viewDistance = 300.0f;
+
+static std::string assetPath(const char *relative_path) {
+	return std::string(CGPROJECT_ASSET_DIR) + "/" + relative_path;
+}
+
+static GLuint LoadTextureTileBox(const char *texture_file_path) {
+	stbi_set_flip_vertically_on_load(false);
+    int w, h, channels;
+    uint8_t* img = stbi_load(texture_file_path, &w, &h, &channels, 3);
+    GLuint texture;
+    glGenTextures(1, &texture);  
+    glBindTexture(GL_TEXTURE_2D, texture);  
+
+    // To tile textures on a box, we set wrapping to repeat
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);	
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    if (img) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, w, h, 0, GL_RGB, GL_UNSIGNED_BYTE, img);
+        glGenerateMipmap(GL_TEXTURE_2D);
+    } else {
+        std::cout << "Failed to load texture " << texture_file_path << std::endl;
+    }
+    stbi_image_free(img);
+
+    return texture;
+}
+
+static GLuint LoadTextureSkybox(const char *texture_file_path) {
+	stbi_set_flip_vertically_on_load(true);
+	int w, h, channels;
+	uint8_t* img = stbi_load(texture_file_path, &w, &h, &channels, 3);
+	GLuint texture;
+	glGenTextures(1, &texture);
+	glBindTexture(GL_TEXTURE_2D, texture);
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+	if (img) {
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, w, h, 0, GL_RGB, GL_UNSIGNED_BYTE, img);
+	} else {
+		std::cout << "Failed to load texture " << texture_file_path << std::endl;
+	}
+
+	stbi_image_free(img);
+	stbi_set_flip_vertically_on_load(false);
+	return texture;
+}
+
+struct Building {
+	glm::vec3 position;		// Position of the box 
+	glm::vec3 scale;		// Size of the box in each axis
+	
+	GLfloat vertex_buffer_data[72] = {	// Vertex definition for a canonical box
+		// Front face
+		-1.0f, -1.0f, 1.0f, 
+		1.0f, -1.0f, 1.0f, 
+		1.0f, 1.0f, 1.0f, 
+		-1.0f, 1.0f, 1.0f, 
+		
+		// Back face 
+		1.0f, -1.0f, -1.0f, 
+		-1.0f, -1.0f, -1.0f, 
+		-1.0f, 1.0f, -1.0f, 
+		1.0f, 1.0f, -1.0f,
+		
+		// Left face
+		-1.0f, -1.0f, -1.0f, 
+		-1.0f, -1.0f, 1.0f, 
+		-1.0f, 1.0f, 1.0f, 
+		-1.0f, 1.0f, -1.0f, 
+
+		// Right face 
+		1.0f, -1.0f, 1.0f, 
+		1.0f, -1.0f, -1.0f, 
+		1.0f, 1.0f, -1.0f, 
+		1.0f, 1.0f, 1.0f,
+
+		// Top face
+		-1.0f, 1.0f, 1.0f, 
+		1.0f, 1.0f, 1.0f, 
+		1.0f, 1.0f, -1.0f, 
+		-1.0f, 1.0f, -1.0f, 
+
+		// Bottom face
+		-1.0f, -1.0f, -1.0f, 
+		1.0f, -1.0f, -1.0f, 
+		1.0f, -1.0f, 1.0f, 
+		-1.0f, -1.0f, 1.0f, 
+	};
+
+	GLfloat color_buffer_data[72] = {
+		// Front, red
+		1.0f, 0.0f, 0.0f,
+		1.0f, 0.0f, 0.0f,
+		1.0f, 0.0f, 0.0f,
+		1.0f, 0.0f, 0.0f,
+
+		// Back, yellow
+		1.0f, 1.0f, 0.0f,
+		1.0f, 1.0f, 0.0f,
+		1.0f, 1.0f, 0.0f,
+		1.0f, 1.0f, 0.0f,
+
+		// Left, green
+		0.0f, 1.0f, 0.0f, 
+		0.0f, 1.0f, 0.0f,
+		0.0f, 1.0f, 0.0f,
+		0.0f, 1.0f, 0.0f,
+
+		// Right, cyan
+		0.0f, 1.0f, 1.0f, 
+		0.0f, 1.0f, 1.0f, 
+		0.0f, 1.0f, 1.0f, 
+		0.0f, 1.0f, 1.0f, 
+
+		// Top, blue
+		0.0f, 0.0f, 1.0f, 
+		0.0f, 0.0f, 1.0f,
+		0.0f, 0.0f, 1.0f,
+		0.0f, 0.0f, 1.0f,
+
+		// Bottom, magenta
+		1.0f, 0.0f, 1.0f,
+		1.0f, 0.0f, 1.0f, 
+		1.0f, 0.0f, 1.0f, 
+		1.0f, 0.0f, 1.0f,  
+	};
+
+	GLuint index_buffer_data[36] = {		// 12 triangle faces of a box
+		0, 1, 2, 	
+		0, 2, 3, 
+		
+		4, 5, 6, 
+		4, 6, 7, 
+
+		8, 9, 10, 
+		8, 10, 11, 
+
+		12, 13, 14, 
+		12, 14, 15, 
+
+		16, 17, 18, 
+		16, 18, 19, 
+
+		20, 21, 22, 
+		20, 22, 23, 
+	};
+
+    //Define UV buffer data
+    GLfloat uv_buffer_data[48] = { 
+        // Front 
+        0.0f, 1.0f, 
+        1.0f, 1.0f, 
+        1.0f, 0.0f,  
+        0.0f, 0.0f, 
+ 
+        // Back 
+        0.0f, 1.0f, 
+        1.0f, 1.0f, 
+		1.0f, 0.0f,  
+        0.0f, 0.0f, 
+ 
+        // Left 
+        0.0f, 1.0f, 
+        1.0f, 1.0f, 
+        1.0f, 0.0f,  
+        0.0f, 0.0f, 
+ 
+        // Right 
+        0.0f, 1.0f, 
+        1.0f, 1.0f, 
+        1.0f, 0.0f,  
+        0.0f, 0.0f, 
+ 
+        // Top - we do not want texture the top 
+        0.0f, 0.0f, 
+        0.0f, 0.0f, 
+        0.0f, 0.0f, 
+        0.0f, 0.0f, 
+ 
+        // Bottom - we do not want texture the bottom 
+        0.0f, 0.0f, 
+        0.0f, 0.0f, 
+        0.0f, 0.0f, 
+        0.0f, 0.0f, 
+    };
+
+	GLfloat skybox_uv_buffer_data[48] = {};
+    
+	// OpenGL buffers
+	GLuint vertexArrayID; 
+	GLuint vertexBufferID; 
+	GLuint indexBufferID; 
+	GLuint colorBufferID;
+	GLuint uvBufferID;
+	GLuint textureID;
+
+	// Shader variable IDs
+	GLuint mvpMatrixID;
+	GLuint textureSamplerID;
+	GLuint programID;
+	bool skybox = false;
+
+	void setSkyboxFaceUV(int face, int column, int row) {
+		const float texelU = 0.5f / 1024.0f;
+		const float texelV = 0.5f / 768.0f;
+		const float tileWidth = 256.0f / 1024.0f;
+		const float tileHeight = 256.0f / 768.0f;
+		float u0 = column * tileWidth + texelU;
+		float u1 = (column + 1) * tileWidth - texelU;
+		float v0 = row * tileHeight + texelV;
+		float v1 = (row + 1) * tileHeight - texelV;
+		int offset = face * 8;
+		skybox_uv_buffer_data[offset] = u1;
+		skybox_uv_buffer_data[offset + 1] = v0;
+		skybox_uv_buffer_data[offset + 2] = u0;
+		skybox_uv_buffer_data[offset + 3] = v0;
+		skybox_uv_buffer_data[offset + 4] = u0;
+		skybox_uv_buffer_data[offset + 5] = v1;
+		skybox_uv_buffer_data[offset + 6] = u1;
+		skybox_uv_buffer_data[offset + 7] = v1;
+	}
+
+	void initializeSkybox(const char *texture_file_path) {
+		position = glm::vec3(0.0f);
+		scale = glm::vec3(400.0f);
+		skybox = true;
+
+		for (int i = 0; i < 72; ++i) color_buffer_data[i] = 1.0f;
+
+		// Atlas: +Y / (+X, +Z, -X, -Z) / -Y.
+		setSkyboxFaceUV(0, 1, 1); // +Z
+		setSkyboxFaceUV(1, 3, 1); // -Z
+		setSkyboxFaceUV(2, 2, 1); // -X
+		setSkyboxFaceUV(3, 0, 1); // +X
+		setSkyboxFaceUV(4, 1, 2); // +Y
+		setSkyboxFaceUV(5, 1, 0); // -Y
+
+		glGenVertexArrays(1, &vertexArrayID);
+		glBindVertexArray(vertexArrayID);
+		glGenBuffers(1, &vertexBufferID);
+		glBindBuffer(GL_ARRAY_BUFFER, vertexBufferID);
+		glBufferData(GL_ARRAY_BUFFER, sizeof(vertex_buffer_data), vertex_buffer_data, GL_STATIC_DRAW);
+		glGenBuffers(1, &colorBufferID);
+		glBindBuffer(GL_ARRAY_BUFFER, colorBufferID);
+		glBufferData(GL_ARRAY_BUFFER, sizeof(color_buffer_data), color_buffer_data, GL_STATIC_DRAW);
+		glGenBuffers(1, &uvBufferID);
+		glBindBuffer(GL_ARRAY_BUFFER, uvBufferID);
+		glBufferData(GL_ARRAY_BUFFER, sizeof(skybox_uv_buffer_data), skybox_uv_buffer_data, GL_STATIC_DRAW);
+		glGenBuffers(1, &indexBufferID);
+		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBufferID);
+		glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(index_buffer_data), index_buffer_data, GL_STATIC_DRAW);
+
+		const std::string vertexShader = assetPath("shader/box.vert");
+		const std::string fragmentShader = assetPath("shader/box.frag");
+		programID = LoadShadersFromFile(vertexShader.c_str(), fragmentShader.c_str());
+		mvpMatrixID = glGetUniformLocation(programID, "MVP");
+		textureID = LoadTextureSkybox(texture_file_path);
+		textureSamplerID = glGetUniformLocation(programID, "textureSampler");
+	}
+
+	void initialize(glm::vec3 position, glm::vec3 scale, const char *texture_file_path) {
+		// Define scale of the building geometry
+		this->position = position;
+		this->scale = scale;
+
+
+		//TEMP
+		for (int i = 0; i < 72; ++i) color_buffer_data[i] = 1.0f;
+
+		// Scale UVs according to each building's dimensions.
+		for (int vertex = 0; vertex < 16; ++vertex) {
+			int face = vertex / 4;
+			float horizontal_scale = (face == 2 || face == 3) ? scale.z : scale.x;
+			uv_buffer_data[2 * vertex] *= horizontal_scale / 16.0f;
+			uv_buffer_data[2 * vertex + 1] *= scale.y / horizontal_scale;
+		}
+
+		// Create a vertex array object
+		glGenVertexArrays(1, &vertexArrayID);
+		glBindVertexArray(vertexArrayID);
+
+		// Create a vertex buffer object to store the vertex data		
+		glGenBuffers(1, &vertexBufferID);
+		glBindBuffer(GL_ARRAY_BUFFER, vertexBufferID);
+		glBufferData(GL_ARRAY_BUFFER, sizeof(vertex_buffer_data), vertex_buffer_data, GL_STATIC_DRAW);
+
+		// Create a vertex buffer object to store the color data
+        // TODO: 
+		glGenBuffers(1, &colorBufferID);
+		glBindBuffer(GL_ARRAY_BUFFER, colorBufferID);
+		glBufferData(GL_ARRAY_BUFFER, sizeof(color_buffer_data), color_buffer_data, GL_STATIC_DRAW);
+
+		// Create a vertex buffer object to store the UV data 
+        glGenBuffers(1, &uvBufferID); 
+        glBindBuffer(GL_ARRAY_BUFFER, uvBufferID); 
+        glBufferData(GL_ARRAY_BUFFER, sizeof(uv_buffer_data), uv_buffer_data, GL_STATIC_DRAW); 
+
+		// Create an index buffer object to store the index data that defines triangle faces
+		glGenBuffers(1, &indexBufferID);
+		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBufferID);
+		glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(index_buffer_data), index_buffer_data, GL_STATIC_DRAW);
+
+		// Create and compile our GLSL program from the shaders
+		const std::string vertexShader = assetPath("shader/box.vert");
+		const std::string fragmentShader = assetPath("shader/box.frag");
+		programID = LoadShadersFromFile(vertexShader.c_str(), fragmentShader.c_str());
+		if (programID == 0)
+		{
+			std::cerr << "Failed to load shaders." << std::endl;
+		}
+
+		// Get a handle for our "MVP" uniform
+		mvpMatrixID = glGetUniformLocation(programID, "MVP");
+
+        // Load a texture 
+		textureID = LoadTextureTileBox(texture_file_path); 
+
+        // Get a handle for our "textureSampler" uniform 
+		textureSamplerID  = glGetUniformLocation(programID,"textureSampler"); 
+	}
+
+	void render(glm::mat4 cameraMatrix) {
+		glUseProgram(programID);
+
+		glEnableVertexAttribArray(0);
+		glBindBuffer(GL_ARRAY_BUFFER, vertexBufferID);
+		glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
+
+		glEnableVertexAttribArray(1);
+		glBindBuffer(GL_ARRAY_BUFFER, colorBufferID);
+		glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 0, 0);
+
+		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBufferID);
+
+		// TODO: Model transform 
+		// -----------------------
+		glm::mat4 modelMatrix = glm::mat4(1.0f);
+		modelMatrix = glm::translate(modelMatrix, position);
+        // Scale the box along each axis to make it look like a building
+        modelMatrix = glm::scale(modelMatrix, scale);
+        // -----------------------
+
+		// Set model-view-projection matrix
+		glm::mat4 mvp = cameraMatrix * modelMatrix;
+		glUniformMatrix4fv(mvpMatrixID, 1, GL_FALSE, &mvp[0][0]);
+
+		// Enable UV buffer and texture sampler
+		glEnableVertexAttribArray(2); 
+        glBindBuffer(GL_ARRAY_BUFFER, uvBufferID); 
+        glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 0, 0); 
+ 
+        // Set textureSampler to use texture unit 0 
+        glActiveTexture(GL_TEXTURE0); 
+        glBindTexture(GL_TEXTURE_2D, textureID);
+		glUniform1i(textureSamplerID, 0); 
+
+		// Draw the box
+		glDrawElements(
+			GL_TRIANGLES,      // mode
+			36,    			   // number of indices
+			GL_UNSIGNED_INT,   // type
+			(void*)0           // element array buffer offset
+		);
+
+		glDisableVertexAttribArray(0);
+		glDisableVertexAttribArray(1);
+        //glDisableVertexAttribArray(2);
+	}
+
+	void cleanup() {
+		glDeleteBuffers(1, &vertexBufferID);
+		glDeleteBuffers(1, &colorBufferID);
+		glDeleteBuffers(1, &indexBufferID);
+		glDeleteBuffers(1, &uvBufferID);
+		glDeleteTextures(1, &textureID);
+		glDeleteVertexArrays(1, &vertexArrayID);
+		glDeleteProgram(programID);
+	}
+}; 
+
+int main(void)
+{
+	// Initialise GLFW
+	if (!glfwInit())
+	{
+		std::cerr << "Failed to initialize GLFW." << std::endl;
+		return -1;
+	}
+
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE); // For MacOS
+	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+
+	// Open a window and create its OpenGL context
+	window = glfwCreateWindow(1024, 768, "Lab 2", NULL, NULL);
+	if (window == NULL)
+	{
+		std::cerr << "Failed to open a GLFW window." << std::endl;
+		glfwTerminate();
+		return -1;
+	}
+	glfwMakeContextCurrent(window);
+
+	// Ensure we can capture the escape key being pressed below
+	glfwSetInputMode(window, GLFW_STICKY_KEYS, GL_TRUE);
+	glfwSetKeyCallback(window, key_callback);
+
+	// Load OpenGL functions, gladLoadGL returns the loaded version, 0 on error.
+	int version = gladLoadGL(glfwGetProcAddress);
+	if (version == 0)
+	{
+		std::cerr << "Failed to initialize OpenGL context." << std::endl;
+		return -1;
+	}
+
+	// Background
+	glClearColor(0.2f, 0.2f, 0.25f, 0.0f);
+
+	glEnable(GL_DEPTH_TEST);
+	glEnable(GL_CULL_FACE);
+
+	Building skybox;
+	const std::string skyTexture = assetPath("texture/sky.png");
+	skybox.initializeSkybox(skyTexture.c_str());
+
+
+ 
+	std::vector<Building> buildings;
+	buildings.reserve(24);
+
+	auto addBuilding = [&buildings](glm::vec3 position, glm::vec3 scale, const char *texture) {
+		buildings.emplace_back();
+		const std::string texturePath = assetPath(texture);
+		buildings.back().initialize(position, scale, texturePath.c_str());
+	};
+
+	addBuilding(glm::vec3(-72, 38, -75), glm::vec3(10, 38, 12), "texture/facade0.jpg");
+	addBuilding(glm::vec3(-24, 52, -75), glm::vec3(14, 52, 14), "texture/facade1.jpg");
+	addBuilding(glm::vec3(24, 42, -75), glm::vec3(12, 42, 10), "texture/facade2.jpg");
+	addBuilding(glm::vec3(72, 60, -75), glm::vec3(14, 60, 12), "texture/facade3.jpg");
+
+	addBuilding(glm::vec3(-72, 34, -45), glm::vec3(12, 34, 10), "texture/facade4.jpg");
+	addBuilding(glm::vec3(-24, 46, -45), glm::vec3(10, 46, 14), "texture/facade5.jpg");
+	addBuilding(glm::vec3(24, 56, -45), glm::vec3(14, 56, 12), "texture/facade0.jpg");
+	addBuilding(glm::vec3(72, 40, -45), glm::vec3(12, 40, 14), "texture/facade1.jpg");
+
+	addBuilding(glm::vec3(-72, 48, -15), glm::vec3(14, 48, 12), "texture/facade2.jpg");
+	addBuilding(glm::vec3(-24, 36, -15), glm::vec3(12, 36, 10), "texture/facade3.jpg");
+	addBuilding(glm::vec3(24, 44, -15), glm::vec3(10, 44, 14), "texture/facade4.jpg");
+	addBuilding(glm::vec3(72, 52, -15), glm::vec3(14, 52, 12), "texture/facade5.jpg");
+
+	addBuilding(glm::vec3(-72, 56, 15), glm::vec3(12, 56, 14), "texture/facade0.jpg");
+	addBuilding(glm::vec3(-24, 40, 15), glm::vec3(14, 40, 10), "texture/facade1.jpg");
+	addBuilding(glm::vec3(24, 50, 15), glm::vec3(12, 50, 12), "texture/facade2.jpg");
+	addBuilding(glm::vec3(72, 34, 15), glm::vec3(10, 34, 14), "texture/facade3.jpg");
+
+	addBuilding(glm::vec3(-72, 42, 45), glm::vec3(10, 42, 12), "texture/facade4.jpg");
+	addBuilding(glm::vec3(-24, 58, 45), glm::vec3(12, 58, 14), "texture/facade5.jpg");
+	addBuilding(glm::vec3(24, 38, 45), glm::vec3(14, 38, 10), "texture/facade0.jpg");
+	addBuilding(glm::vec3(72, 48, 45), glm::vec3(12, 48, 12), "texture/facade1.jpg");
+
+	addBuilding(glm::vec3(-72, 52, 75), glm::vec3(14, 52, 10), "texture/facade2.jpg");
+	addBuilding(glm::vec3(-24, 44, 75), glm::vec3(10, 44, 12), "texture/facade3.jpg");
+	addBuilding(glm::vec3(24, 60, 75), glm::vec3(12, 60, 14), "texture/facade4.jpg");
+	addBuilding(glm::vec3(72, 36, 75), glm::vec3(14, 36, 10), "texture/facade5.jpg");
+
+
+	// Camera setup
+    eye_center.y = viewDistance * cos(viewPolar);
+    eye_center.x = viewDistance * cos(viewAzimuth);
+    eye_center.z = viewDistance * sin(viewAzimuth);
+
+	glm::mat4 viewMatrix, projectionMatrix;
+    glm::float32 FoV = 45;
+	glm::float32 zNear = 0.1f; 
+	glm::float32 zFar = 1000.0f;
+	projectionMatrix = glm::perspective(glm::radians(FoV), 4.0f / 3.0f, zNear, zFar);
+
+	do
+	{
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+		viewMatrix = glm::lookAt(eye_center, lookat, up);
+		glm::mat4 vp = projectionMatrix * viewMatrix;
+
+		// Keep the camera at the center of the environment cube.
+		skybox.position = eye_center;
+		glDepthMask(GL_FALSE);
+		glDisable(GL_CULL_FACE);
+		skybox.render(vp);
+		glEnable(GL_CULL_FACE);
+		glDepthMask(GL_TRUE);
+
+		// Render every building in the city
+		for (Building& building : buildings)
+			building.render(vp);
+
+		// Swap buffers
+		glfwSwapBuffers(window);
+		glfwPollEvents();
+
+	} // Check if the ESC key was pressed or the window was closed
+	while (!glfwWindowShouldClose(window));
+
+	// Clean up every building in the city
+	for (Building& building : buildings)
+		building.cleanup();
+	skybox.cleanup();
+
+	// Close OpenGL window and terminate GLFW
+	glfwTerminate();
+
+	return 0;
+}
+
+// Is called whenever a key is pressed/released via GLFW
+void key_callback(GLFWwindow *window, int key, int scancode, int action, int mode)
+{
+	if (key == GLFW_KEY_R && action == GLFW_PRESS)
+	{
+		viewAzimuth = 0.f;
+		viewPolar = 0.f;
+		eye_center.y = viewDistance * cos(viewPolar);
+		eye_center.x = viewDistance * cos(viewAzimuth);
+		eye_center.z = viewDistance * sin(viewAzimuth);
+		std::cout << "Reset." << std::endl;
+	}
+
+	if (key == GLFW_KEY_UP && (action == GLFW_REPEAT || action == GLFW_PRESS))
+	{
+		viewPolar -= 0.1f;
+		eye_center.y = viewDistance * cos(viewPolar);
+	}
+
+	if (key == GLFW_KEY_DOWN && (action == GLFW_REPEAT || action == GLFW_PRESS))
+	{
+		viewPolar += 0.1f;
+		eye_center.y = viewDistance * cos(viewPolar);
+	}
+
+	if (key == GLFW_KEY_LEFT && (action == GLFW_REPEAT || action == GLFW_PRESS))
+	{
+		viewAzimuth -= 0.1f;
+		eye_center.x = viewDistance * cos(viewAzimuth);
+		eye_center.z = viewDistance * sin(viewAzimuth);
+	}
+
+	if (key == GLFW_KEY_RIGHT && (action == GLFW_REPEAT || action == GLFW_PRESS))
+	{
+		viewAzimuth += 0.1f;
+		eye_center.x = viewDistance * cos(viewAzimuth);
+		eye_center.z = viewDistance * sin(viewAzimuth);
+	}
+
+	if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
+		glfwSetWindowShouldClose(window, GL_TRUE);
+}

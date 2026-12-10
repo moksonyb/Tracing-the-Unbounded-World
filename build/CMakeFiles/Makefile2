@@ -65,12 +65,14 @@ CMAKE_BINARY_DIR = "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the U
 # The main recursive "all" target.
 all: CMakeFiles/lab4_skeleton.dir/all
 all: CMakeFiles/lab4_character.dir/all
+all: CMakeFiles/lab2_building.dir/all
 all: external/all
 .PHONY : all
 
 # The main recursive "codegen" target.
 codegen: CMakeFiles/lab4_skeleton.dir/codegen
 codegen: CMakeFiles/lab4_character.dir/codegen
+codegen: CMakeFiles/lab2_building.dir/codegen
 codegen: external/codegen
 .PHONY : codegen
 
@@ -81,6 +83,7 @@ preinstall: external/preinstall
 # The main recursive "clean" target.
 clean: CMakeFiles/lab4_skeleton.dir/clean
 clean: CMakeFiles/lab4_character.dir/clean
+clean: CMakeFiles/lab2_building.dir/clean
 clean: external/clean
 .PHONY : clean
 
@@ -172,7 +175,7 @@ CMakeFiles/lab4_skeleton.dir/all: external/glad-3.3/CMakeFiles/glad.dir/all
 CMakeFiles/lab4_skeleton.dir/all: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_skeleton.dir/build.make CMakeFiles/lab4_skeleton.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_skeleton.dir/build.make CMakeFiles/lab4_skeleton.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=19,20,21 "Built target lab4_skeleton"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=22,23,24 "Built target lab4_skeleton"
 .PHONY : CMakeFiles/lab4_skeleton.dir/all
 
 # Build rule for subdir invocation for target.
@@ -189,7 +192,7 @@ lab4_skeleton: CMakeFiles/lab4_skeleton.dir/rule
 # codegen rule for target.
 CMakeFiles/lab4_skeleton.dir/codegen:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_skeleton.dir/build.make CMakeFiles/lab4_skeleton.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=19,20,21 "Finished codegen for target lab4_skeleton"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=22,23,24 "Finished codegen for target lab4_skeleton"
 .PHONY : CMakeFiles/lab4_skeleton.dir/codegen
 
 # clean rule for target.
@@ -205,7 +208,7 @@ CMakeFiles/lab4_character.dir/all: external/glad-3.3/CMakeFiles/glad.dir/all
 CMakeFiles/lab4_character.dir/all: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_character.dir/build.make CMakeFiles/lab4_character.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_character.dir/build.make CMakeFiles/lab4_character.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=16,17,18 "Built target lab4_character"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=19,20,21 "Built target lab4_character"
 .PHONY : CMakeFiles/lab4_character.dir/all
 
 # Build rule for subdir invocation for target.
@@ -222,13 +225,46 @@ lab4_character: CMakeFiles/lab4_character.dir/rule
 # codegen rule for target.
 CMakeFiles/lab4_character.dir/codegen:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_character.dir/build.make CMakeFiles/lab4_character.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=16,17,18 "Finished codegen for target lab4_character"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=19,20,21 "Finished codegen for target lab4_character"
 .PHONY : CMakeFiles/lab4_character.dir/codegen
 
 # clean rule for target.
 CMakeFiles/lab4_character.dir/clean:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab4_character.dir/build.make CMakeFiles/lab4_character.dir/clean
 .PHONY : CMakeFiles/lab4_character.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/lab2_building.dir
+
+# All Build rule for target.
+CMakeFiles/lab2_building.dir/all: external/glad-3.3/CMakeFiles/glad.dir/all
+CMakeFiles/lab2_building.dir/all: external/glfw-3.1.2/src/CMakeFiles/glfw.dir/all
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab2_building.dir/build.make CMakeFiles/lab2_building.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab2_building.dir/build.make CMakeFiles/lab2_building.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=16,17,18 "Built target lab2_building"
+.PHONY : CMakeFiles/lab2_building.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/lab2_building.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" 18
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/lab2_building.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start "/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" 0
+.PHONY : CMakeFiles/lab2_building.dir/rule
+
+# Convenience name for target.
+lab2_building: CMakeFiles/lab2_building.dir/rule
+.PHONY : lab2_building
+
+# codegen rule for target.
+CMakeFiles/lab2_building.dir/codegen:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab2_building.dir/build.make CMakeFiles/lab2_building.dir/codegen
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=16,17,18 "Finished codegen for target lab2_building"
+.PHONY : CMakeFiles/lab2_building.dir/codegen
+
+# clean rule for target.
+CMakeFiles/lab2_building.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lab2_building.dir/build.make CMakeFiles/lab2_building.dir/clean
+.PHONY : CMakeFiles/lab2_building.dir/clean
 
 #=============================================================================
 # Target rules for target external/glad-3.3/CMakeFiles/glad.dir

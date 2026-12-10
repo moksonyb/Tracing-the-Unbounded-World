@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.10)
 project(cgproject)
 
+if(APPLE)
+	enable_language(OBJC)
+endif()
+
 find_package(OpenGL REQUIRED)
 set (CMAKE_CXX_STANDARD 11)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
@@ -38,6 +42,19 @@ target_compile_definitions(lab4_character PRIVATE
 	CGPROJECT_ASSET_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/cgproject\"
 )
 target_link_libraries(lab4_character
+	${OPENGL_LIBRARY}
+	glfw
+	glad
+)
+
+add_executable(lab2_building
+	cgproject/lab2_building.cpp
+	cgproject/render/shader.cpp
+)
+target_compile_definitions(lab2_building PRIVATE
+	CGPROJECT_ASSET_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/cgproject\"
+)
+target_link_libraries(lab2_building
 	${OPENGL_LIBRARY}
 	glfw
 	glad

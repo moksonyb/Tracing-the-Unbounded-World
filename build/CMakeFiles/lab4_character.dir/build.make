@@ -112,7 +112,7 @@ lab4_character: CMakeFiles/lab4_character.dir/cgproject/lab4_character.cpp.o
 lab4_character: CMakeFiles/lab4_character.dir/cgproject/render/shader.cpp.o
 lab4_character: CMakeFiles/lab4_character.dir/build.make
 lab4_character: libglfw.3.1.dylib
-lab4_character: libglad.a
+lab4_character: libglad.dylib
 lab4_character: CMakeFiles/lab4_character.dir/link.txt
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Linking CXX executable lab4_character"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/lab4_character.dir/link.txt --verbose=$(VERBOSE)
