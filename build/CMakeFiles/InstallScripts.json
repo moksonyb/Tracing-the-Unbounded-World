@@ -1,0 +1,11 @@
+{
+	"InstallScripts" : 
+	[
+		"/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/cmake_install.cmake",
+		"/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/cmake_install.cmake",
+		"/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glad-3.3/cmake_install.cmake",
+		"/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glfw-3.1.2/cmake_install.cmake",
+		"/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glfw-3.1.2/src/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

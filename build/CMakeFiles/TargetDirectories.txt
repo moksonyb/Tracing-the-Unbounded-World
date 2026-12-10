@@ -1,0 +1,14 @@
+/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/CMakeFiles/lab4_skeleton.dir
+/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/CMakeFiles/lab4_character.dir
+/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/CMakeFiles/edit_cache.dir
+/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/CMakeFiles/rebuild_cache.dir
+/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/CMakeFiles/edit_cache.dir
+/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/CMakeFiles/rebuild_cache.dir
+/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glad-3.3/CMakeFiles/glad.dir
+/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glad-3.3/CMakeFiles/edit_cache.dir
+/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glad-3.3/CMakeFiles/rebuild_cache.dir
+/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glfw-3.1.2/CMakeFiles/edit_cache.dir
+/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glfw-3.1.2/CMakeFiles/rebuild_cache.dir
+/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glfw-3.1.2/src/CMakeFiles/glfw.dir
+/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glfw-3.1.2/src/CMakeFiles/edit_cache.dir
+/Users/botond/Uni/Y3/Computer Graphics/Labs/lab4/build/external/glfw-3.1.2/src/CMakeFiles/rebuild_cache.dir
