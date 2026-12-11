@@ -16,16 +16,18 @@
 
 static GLFWwindow *window;
 static void key_callback(GLFWwindow *window, int key, int scancode, int action, int mode);
+static void mouse_callback(GLFWwindow *window, double xpos, double ypos);
 
-// OpenGL camera view parameters
-static glm::vec3 eye_center;
-static glm::vec3 lookat(0, 0, 0);
-static glm::vec3 up(0, 1, 0);
-
-// View control 
-static float viewAzimuth = 0.f;
-static float viewPolar = 0.f;
-static float viewDistance = 300.0f;
+static glm::vec3 cameraPosition(0.0f, 2.0f, 0.0f);
+static glm::vec3 cameraFront(0.0f, 0.0f, -1.0f);
+static const glm::vec3 worldUp(0.0f, 1.0f, 0.0f);
+static float cameraYaw = -90.0f;
+static float cameraPitch = 0.0f;
+static bool firstMouse = true;
+static double lastMouseX = 512.0;
+static double lastMouseY = 384.0;
+static const float mouseSensitivity = 0.1f;
+static const float walkingSpeed = 35.0f;
 
 static std::string assetPath(const char *relative_path) {
 	return std::string(CGPROJECT_ASSET_DIR) + "/" + relative_path;
@@ -523,6 +525,15 @@ struct GroundPlane {
 	}
 };
 
+static void updateCameraFront() {
+	const float yaw = glm::radians(cameraYaw);
+	const float pitch = glm::radians(cameraPitch);
+	cameraFront = glm::normalize(glm::vec3(
+		cos(yaw) * cos(pitch),
+		sin(pitch),
+		sin(yaw) * cos(pitch)));
+}
+
 int main(void)
 {
 	// Initialise GLFW
@@ -550,6 +561,8 @@ int main(void)
 	// Ensure we can capture the escape key being pressed below
 	glfwSetInputMode(window, GLFW_STICKY_KEYS, GL_TRUE);
 	glfwSetKeyCallback(window, key_callback);
+	glfwSetCursorPosCallback(window, mouse_callback);
+	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
 	// Load OpenGL functions, gladLoadGL returns the loaded version, 0 on error.
 	int version = gladLoadGL(glfwGetProcAddress);
@@ -577,87 +590,42 @@ int main(void)
 		return -1;
 	}
 
-	std::vector<Building> buildings;
-	buildings.reserve(24);
+	glm::mat4 projectionMatrix = glm::perspective(
+		glm::radians(45.0f), 1024.0f / 768.0f, 0.1f, 50000.0f);
+	double previousTime = glfwGetTime();
 
-	auto addBuilding = [&buildings](glm::vec3 position, glm::vec3 scale, const char *texture) {
-		buildings.emplace_back();
-		const std::string texturePath = assetPath(texture);
-		buildings.back().initialize(position, scale, texturePath.c_str());
-	};
+	while (!glfwWindowShouldClose(window)) {
+		const double currentTime = glfwGetTime();
+		const float deltaTime = static_cast<float>(currentTime - previousTime);
+		previousTime = currentTime;
 
-	addBuilding(glm::vec3(-72, 38, -75), glm::vec3(10, 38, 12), "texture/facade0.jpg");
-	addBuilding(glm::vec3(-24, 52, -75), glm::vec3(14, 52, 14), "texture/facade1.jpg");
-	addBuilding(glm::vec3(24, 42, -75), glm::vec3(12, 42, 10), "texture/facade2.jpg");
-	addBuilding(glm::vec3(72, 60, -75), glm::vec3(14, 60, 12), "texture/facade3.jpg");
+		glm::vec3 forward(cameraFront.x, 0.0f, cameraFront.z);
+		if (glm::length(forward) > 0.0f)
+			forward = glm::normalize(forward);
+		const glm::vec3 right = glm::normalize(glm::cross(forward, worldUp));
+		glm::vec3 movement(0.0f);
+		if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) movement += forward;
+		if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) movement -= forward;
+		if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) movement += right;
+		if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) movement -= right;
+		if (glm::length(movement) > 0.0f)
+			cameraPosition += glm::normalize(movement) * walkingSpeed * deltaTime;
 
-	addBuilding(glm::vec3(-72, 34, -45), glm::vec3(12, 34, 10), "texture/facade4.jpg");
-	addBuilding(glm::vec3(-24, 46, -45), glm::vec3(10, 46, 14), "texture/facade5.jpg");
-	addBuilding(glm::vec3(24, 56, -45), glm::vec3(14, 56, 12), "texture/facade0.jpg");
-	addBuilding(glm::vec3(72, 40, -45), glm::vec3(12, 40, 14), "texture/facade1.jpg");
-
-	addBuilding(glm::vec3(-72, 48, -15), glm::vec3(14, 48, 12), "texture/facade2.jpg");
-	addBuilding(glm::vec3(-24, 36, -15), glm::vec3(12, 36, 10), "texture/facade3.jpg");
-	addBuilding(glm::vec3(24, 44, -15), glm::vec3(10, 44, 14), "texture/facade4.jpg");
-	addBuilding(glm::vec3(72, 52, -15), glm::vec3(14, 52, 12), "texture/facade5.jpg");
-
-	addBuilding(glm::vec3(-72, 56, 15), glm::vec3(12, 56, 14), "texture/facade0.jpg");
-	addBuilding(glm::vec3(-24, 40, 15), glm::vec3(14, 40, 10), "texture/facade1.jpg");
-	addBuilding(glm::vec3(24, 50, 15), glm::vec3(12, 50, 12), "texture/facade2.jpg");
-	addBuilding(glm::vec3(72, 34, 15), glm::vec3(10, 34, 14), "texture/facade3.jpg");
-
-	addBuilding(glm::vec3(-72, 42, 45), glm::vec3(10, 42, 12), "texture/facade4.jpg");
-	addBuilding(glm::vec3(-24, 58, 45), glm::vec3(12, 58, 14), "texture/facade5.jpg");
-	addBuilding(glm::vec3(24, 38, 45), glm::vec3(14, 38, 10), "texture/facade0.jpg");
-	addBuilding(glm::vec3(72, 48, 45), glm::vec3(12, 48, 12), "texture/facade1.jpg");
-
-	addBuilding(glm::vec3(-72, 52, 75), glm::vec3(14, 52, 10), "texture/facade2.jpg");
-	addBuilding(glm::vec3(-24, 44, 75), glm::vec3(10, 44, 12), "texture/facade3.jpg");
-	addBuilding(glm::vec3(24, 60, 75), glm::vec3(12, 60, 14), "texture/facade4.jpg");
-	addBuilding(glm::vec3(72, 36, 75), glm::vec3(14, 36, 10), "texture/facade5.jpg");
-
-
-	// Camera setup
-    eye_center.y = viewDistance * cos(viewPolar);
-    eye_center.x = viewDistance * cos(viewAzimuth);
-    eye_center.z = viewDistance * sin(viewAzimuth);
-
-	glm::mat4 viewMatrix, projectionMatrix;
-    glm::float32 FoV = 45;
-	glm::float32 zNear = 0.1f; 
-	glm::float32 zFar = 1000.0f;
-	projectionMatrix = glm::perspective(glm::radians(FoV), 4.0f / 3.0f, zNear, zFar);
-
-	do
-	{
+		const glm::mat4 viewMatrix = glm::lookAt(
+			cameraPosition, cameraPosition + cameraFront, worldUp);
+		const glm::mat4 viewProjection = projectionMatrix * viewMatrix;
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-		viewMatrix = glm::lookAt(eye_center, lookat, up);
-		glm::mat4 vp = projectionMatrix * viewMatrix;
-
-		// Keep the camera at the center of the environment cube.
-		skybox.position = eye_center;
+		skybox.position = cameraPosition;
 		glDepthMask(GL_FALSE);
 		glDisable(GL_CULL_FACE);
-		skybox.render(vp);
+		skybox.render(viewProjection);
 		glEnable(GL_CULL_FACE);
 		glDepthMask(GL_TRUE);
-		ground.render(vp, eye_center);
-
-		// Render every building in the city
-		for (Building& building : buildings)
-			building.render(vp);
-
-		// Swap buffers
+		ground.render(viewProjection, cameraPosition);
 		glfwSwapBuffers(window);
 		glfwPollEvents();
+	}
 
-	} // Check if the ESC key was pressed or the window was closed
-	while (!glfwWindowShouldClose(window));
-
-	// Clean up every building in the city
-	for (Building& building : buildings)
-		building.cleanup();
 	ground.cleanup();
 	skybox.cleanup();
 
@@ -670,42 +638,34 @@ int main(void)
 // Is called whenever a key is pressed/released via GLFW
 void key_callback(GLFWwindow *window, int key, int scancode, int action, int mode)
 {
-	if (key == GLFW_KEY_R && action == GLFW_PRESS)
-	{
-		viewAzimuth = 0.f;
-		viewPolar = 0.f;
-		eye_center.y = viewDistance * cos(viewPolar);
-		eye_center.x = viewDistance * cos(viewAzimuth);
-		eye_center.z = viewDistance * sin(viewAzimuth);
-		std::cout << "Reset." << std::endl;
-	}
-
-	if (key == GLFW_KEY_UP && (action == GLFW_REPEAT || action == GLFW_PRESS))
-	{
-		viewPolar -= 0.1f;
-		eye_center.y = viewDistance * cos(viewPolar);
-	}
-
-	if (key == GLFW_KEY_DOWN && (action == GLFW_REPEAT || action == GLFW_PRESS))
-	{
-		viewPolar += 0.1f;
-		eye_center.y = viewDistance * cos(viewPolar);
-	}
-
-	if (key == GLFW_KEY_LEFT && (action == GLFW_REPEAT || action == GLFW_PRESS))
-	{
-		viewAzimuth -= 0.1f;
-		eye_center.x = viewDistance * cos(viewAzimuth);
-		eye_center.z = viewDistance * sin(viewAzimuth);
-	}
-
-	if (key == GLFW_KEY_RIGHT && (action == GLFW_REPEAT || action == GLFW_PRESS))
-	{
-		viewAzimuth += 0.1f;
-		eye_center.x = viewDistance * cos(viewAzimuth);
-		eye_center.z = viewDistance * sin(viewAzimuth);
+	if (key == GLFW_KEY_R && action == GLFW_PRESS) {
+		cameraPosition = glm::vec3(0.0f, 2.0f, 0.0f);
+		cameraYaw = -90.0f;
+		cameraPitch = 0.0f;
+		firstMouse = true;
+		updateCameraFront();
 	}
 
 	if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
 		glfwSetWindowShouldClose(window, GL_TRUE);
+}
+
+void mouse_callback(GLFWwindow *window, double xpos, double ypos)
+{
+	if (firstMouse) {
+		lastMouseX = xpos;
+		lastMouseY = ypos;
+		firstMouse = false;
+		return;
+	}
+
+	const float xOffset = static_cast<float>(xpos - lastMouseX);
+	const float yOffset = static_cast<float>(lastMouseY - ypos);
+	lastMouseX = xpos;
+	lastMouseY = ypos;
+
+	cameraYaw += xOffset * mouseSensitivity;
+	cameraPitch += yOffset * mouseSensitivity;
+	cameraPitch = glm::clamp(cameraPitch, -89.0f, 89.0f);
+	updateCameraFront();
 }
