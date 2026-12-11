@@ -356,6 +356,7 @@ struct Building {
 
 	void render(glm::mat4 cameraMatrix) {
 		glUseProgram(programID);
+		glBindVertexArray(vertexArrayID);
 
 		glEnableVertexAttribArray(0);
 		glBindBuffer(GL_ARRAY_BUFFER, vertexBufferID);
@@ -400,6 +401,7 @@ struct Building {
 		glDisableVertexAttribArray(0);
 		glDisableVertexAttribArray(1);
         //glDisableVertexAttribArray(2);
+		glBindVertexArray(0);
 	}
 
 	void cleanup() {
