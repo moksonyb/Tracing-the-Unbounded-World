@@ -11,6 +11,8 @@
 #include <vector>
 #include <iostream>
 #include <string>
+#include <iomanip>
+#include <sstream>
 #define _USE_MATH_DEFINES
 #include <math.h>
 
@@ -447,15 +449,19 @@ struct GroundPlane {
 
 		glGenVertexArrays(1, &vertexArrayID);
 		glBindVertexArray(vertexArrayID);
+
 		glGenBuffers(1, &vertexBufferID);
 		glBindBuffer(GL_ARRAY_BUFFER, vertexBufferID);
 		glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
 		glGenBuffers(1, &colorBufferID);
 		glBindBuffer(GL_ARRAY_BUFFER, colorBufferID);
 		glBufferData(GL_ARRAY_BUFFER, sizeof(colors), colors, GL_STATIC_DRAW);
+
 		glGenBuffers(1, &uvBufferID);
 		glBindBuffer(GL_ARRAY_BUFFER, uvBufferID);
 		glBufferData(GL_ARRAY_BUFFER, 8 * sizeof(GLfloat), nullptr, GL_DYNAMIC_DRAW);
+
 		glGenBuffers(1, &indexBufferID);
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBufferID);
 		glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
@@ -497,6 +503,7 @@ struct GroundPlane {
 		glUseProgram(programID);
 		glUniformMatrix4fv(mvpMatrixID, 1, GL_FALSE, &mvp[0][0]);
 		glUniform1i(textureSamplerID, 0);
+
 		glBindVertexArray(vertexArrayID);
 		glEnableVertexAttribArray(0);
 		glBindBuffer(GL_ARRAY_BUFFER, vertexBufferID);
@@ -507,6 +514,7 @@ struct GroundPlane {
 		glEnableVertexAttribArray(2);
 		glBindBuffer(GL_ARRAY_BUFFER, uvBufferID);
 		glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 0, nullptr);
+
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, textureID);
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBufferID);
@@ -593,6 +601,8 @@ int main(void)
 	glm::mat4 projectionMatrix = glm::perspective(
 		glm::radians(45.0f), 1024.0f / 768.0f, 0.1f, 50000.0f);
 	double previousTime = glfwGetTime();
+	double fpsElapsed = 0.0;
+	unsigned long frames = 0;
 
 	while (!glfwWindowShouldClose(window)) {
 		const double currentTime = glfwGetTime();
@@ -614,6 +624,7 @@ int main(void)
 		const glm::mat4 viewMatrix = glm::lookAt(
 			cameraPosition, cameraPosition + cameraFront, worldUp);
 		const glm::mat4 viewProjection = projectionMatrix * viewMatrix;
+
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		skybox.position = cameraPosition;
 		glDepthMask(GL_FALSE);
@@ -622,6 +633,18 @@ int main(void)
 		glEnable(GL_CULL_FACE);
 		glDepthMask(GL_TRUE);
 		ground.render(viewProjection, cameraPosition);
+
+		++frames;
+		fpsElapsed += deltaTime;
+		if (fpsElapsed >= 1.0) {
+			std::ostringstream title;
+			title << "Lab 2 | FPS: " << std::fixed << std::setprecision(1)
+				<< frames / fpsElapsed;
+			glfwSetWindowTitle(window, title.str().c_str());
+			frames = 0;
+			fpsElapsed = 0.0;
+		}
+
 		glfwSwapBuffers(window);
 		glfwPollEvents();
 	}
