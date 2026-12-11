@@ -413,7 +413,115 @@ struct Building {
 		glDeleteVertexArrays(1, &vertexArrayID);
 		glDeleteProgram(programID);
 	}
-}; 
+};
+
+struct GroundPlane {
+	GLuint vertexArrayID = 0;
+	GLuint vertexBufferID = 0;
+	GLuint colorBufferID = 0;
+	GLuint uvBufferID = 0;
+	GLuint indexBufferID = 0;
+	GLuint textureID = 0;
+	GLuint programID = 0;
+	GLint mvpMatrixID = -1;
+	GLint textureSamplerID = -1;
+	const float radius = 60000.0f;
+	const float textureTileSize = 12.0f;
+
+	bool initialize(const char *texturePath) {
+		const GLfloat vertices[] = {
+			-1.0f, 0.0f,  1.0f,
+			 1.0f, 0.0f,  1.0f,
+			 1.0f, 0.0f, -1.0f,
+			-1.0f, 0.0f, -1.0f
+		};
+		const GLfloat colors[] = {
+			1.0f, 1.0f, 1.0f,
+			1.0f, 1.0f, 1.0f,
+			1.0f, 1.0f, 1.0f,
+			1.0f, 1.0f, 1.0f
+		};
+		const GLuint indices[] = { 0, 1, 2, 0, 2, 3 };
+
+		glGenVertexArrays(1, &vertexArrayID);
+		glBindVertexArray(vertexArrayID);
+		glGenBuffers(1, &vertexBufferID);
+		glBindBuffer(GL_ARRAY_BUFFER, vertexBufferID);
+		glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+		glGenBuffers(1, &colorBufferID);
+		glBindBuffer(GL_ARRAY_BUFFER, colorBufferID);
+		glBufferData(GL_ARRAY_BUFFER, sizeof(colors), colors, GL_STATIC_DRAW);
+		glGenBuffers(1, &uvBufferID);
+		glBindBuffer(GL_ARRAY_BUFFER, uvBufferID);
+		glBufferData(GL_ARRAY_BUFFER, 8 * sizeof(GLfloat), nullptr, GL_DYNAMIC_DRAW);
+		glGenBuffers(1, &indexBufferID);
+		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBufferID);
+		glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+		glBindVertexArray(0);
+
+		const std::string vertexShader = assetPath("shader/box.vert");
+		const std::string fragmentShader = assetPath("shader/box.frag");
+		programID = LoadShadersFromFile(vertexShader.c_str(), fragmentShader.c_str());
+		if (programID == 0) {
+			std::cerr << "Failed to load ground shaders." << std::endl;
+			return false;
+		}
+
+		mvpMatrixID = glGetUniformLocation(programID, "MVP");
+		textureSamplerID = glGetUniformLocation(programID, "textureSampler");
+		textureID = LoadTextureTileBox(texturePath);
+		return true;
+	}
+
+	void render(const glm::mat4& viewProjection, const glm::vec3& camera) const {
+		const float left = (camera.x - radius) / textureTileSize;
+		const float right = (camera.x + radius) / textureTileSize;
+		const float nearV = (camera.z - radius) / textureTileSize;
+		const float farV = (camera.z + radius) / textureTileSize;
+		const GLfloat uvs[] = {
+			left, farV,
+			right, farV,
+			right, nearV,
+			left, nearV
+		};
+		glBindBuffer(GL_ARRAY_BUFFER, uvBufferID);
+		glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(uvs), uvs);
+
+		glm::mat4 modelMatrix(1.0f);
+		modelMatrix = glm::translate(modelMatrix, glm::vec3(camera.x, -10.0f, camera.z));
+		modelMatrix = glm::scale(modelMatrix, glm::vec3(radius, 1.0f, radius));
+		const glm::mat4 mvp = viewProjection * modelMatrix;
+
+		glUseProgram(programID);
+		glUniformMatrix4fv(mvpMatrixID, 1, GL_FALSE, &mvp[0][0]);
+		glUniform1i(textureSamplerID, 0);
+		glBindVertexArray(vertexArrayID);
+		glEnableVertexAttribArray(0);
+		glBindBuffer(GL_ARRAY_BUFFER, vertexBufferID);
+		glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, nullptr);
+		glEnableVertexAttribArray(1);
+		glBindBuffer(GL_ARRAY_BUFFER, colorBufferID);
+		glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 0, nullptr);
+		glEnableVertexAttribArray(2);
+		glBindBuffer(GL_ARRAY_BUFFER, uvBufferID);
+		glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 0, nullptr);
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, textureID);
+		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBufferID);
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
+		glBindVertexArray(0);
+	}
+
+	void cleanup() {
+		glDeleteBuffers(1, &vertexBufferID);
+		glDeleteBuffers(1, &colorBufferID);
+		glDeleteBuffers(1, &uvBufferID);
+		glDeleteBuffers(1, &indexBufferID);
+		glDeleteTextures(1, &textureID);
+		glDeleteVertexArrays(1, &vertexArrayID);
+		glDeleteProgram(programID);
+	}
+};
 
 int main(void)
 {
@@ -461,8 +569,14 @@ int main(void)
 	const std::string skyTexture = assetPath("texture/sky.png");
 	skybox.initializeSkybox(skyTexture.c_str());
 
+	const std::string sandTexture = assetPath("texture/sand_03_diff_4k.jpg");
+	GroundPlane ground;
+	if (!ground.initialize(sandTexture.c_str())) {
+		skybox.cleanup();
+		glfwTerminate();
+		return -1;
+	}
 
- 
 	std::vector<Building> buildings;
 	buildings.reserve(24);
 
@@ -528,6 +642,7 @@ int main(void)
 		skybox.render(vp);
 		glEnable(GL_CULL_FACE);
 		glDepthMask(GL_TRUE);
+		ground.render(vp, eye_center);
 
 		// Render every building in the city
 		for (Building& building : buildings)
@@ -543,6 +658,7 @@ int main(void)
 	// Clean up every building in the city
 	for (Building& building : buildings)
 		building.cleanup();
+	ground.cleanup();
 	skybox.cleanup();
 
 	// Close OpenGL window and terminate GLFW
