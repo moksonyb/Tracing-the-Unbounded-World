@@ -536,14 +536,23 @@ struct GroundPlane {
 	GLuint colorBufferID = 0;
 	GLuint uvBufferID = 0;
 	GLuint indexBufferID = 0;
-	GLuint textureID = 0;
+	GLuint diffuseTextureID = 0;
+	GLuint normalTextureID = 0;
+	GLuint roughnessTextureID = 0;
+	GLuint displacementTextureID = 0;
 	GLuint programID = 0;
 	GLint mvpMatrixID = -1;
-	GLint textureSamplerID = -1;
+	GLint modelMatrixID = -1;
+	GLint cameraPositionID = -1;
+	GLint diffuseMapID = -1;
+	GLint normalMapID = -1;
+	GLint roughnessMapID = -1;
+	GLint displacementMapID = -1;
 	const float radius = 60000.0f;
 	const float textureTileSize = 12.0f;
 
-	bool initialize(const char *texturePath) {
+	bool initialize(const char *diffusePath, const char *normalPath,
+		const char *roughnessPath, const char *displacementPath) {
 		const GLfloat vertices[] = {
 			-1.0f, 0.0f,  1.0f,
 			 1.0f, 0.0f,  1.0f,
@@ -578,17 +587,31 @@ struct GroundPlane {
 		glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
 		glBindVertexArray(0);
 
-		const std::string vertexShader = assetPath("shader/box.vert");
-		const std::string fragmentShader = assetPath("shader/box.frag");
+		const std::string vertexShader = assetPath("shader/ground.vert");
+		const std::string fragmentShader = assetPath("shader/ground.frag");
 		programID = LoadShadersFromFile(vertexShader.c_str(), fragmentShader.c_str());
 		if (programID == 0) {
 			std::cerr << "Failed to load ground shaders." << std::endl;
+			cleanup();
 			return false;
 		}
 
 		mvpMatrixID = glGetUniformLocation(programID, "MVP");
-		textureSamplerID = glGetUniformLocation(programID, "textureSampler");
-		textureID = LoadTextureTileBox(texturePath);
+		modelMatrixID = glGetUniformLocation(programID, "Model");
+		cameraPositionID = glGetUniformLocation(programID, "cameraPosition");
+		diffuseMapID = glGetUniformLocation(programID, "diffuseMap");
+		normalMapID = glGetUniformLocation(programID, "normalMap");
+		roughnessMapID = glGetUniformLocation(programID, "roughnessMap");
+		displacementMapID = glGetUniformLocation(programID, "displacementMap");
+		diffuseTextureID = LoadTextureDiffuse(diffusePath);
+		normalTextureID = LoadTextureExr(normalPath, false);
+		roughnessTextureID = LoadTextureExr(roughnessPath, true);
+		displacementTextureID = LoadTextureDisplacement(displacementPath);
+		if (!diffuseTextureID || !normalTextureID || !roughnessTextureID ||
+			!displacementTextureID) {
+			cleanup();
+			return false;
+		}
 		return true;
 	}
 
@@ -598,10 +621,10 @@ struct GroundPlane {
 		const float nearV = (camera.z - radius) / textureTileSize;
 		const float farV = (camera.z + radius) / textureTileSize;
 		const GLfloat uvs[] = {
-			left, farV,
-			right, farV,
+			left, nearV,
 			right, nearV,
-			left, nearV
+			right, farV,
+			left, farV
 		};
 		glBindBuffer(GL_ARRAY_BUFFER, uvBufferID);
 		glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(uvs), uvs);
@@ -613,7 +636,12 @@ struct GroundPlane {
 
 		glUseProgram(programID);
 		glUniformMatrix4fv(mvpMatrixID, 1, GL_FALSE, &mvp[0][0]);
-		glUniform1i(textureSamplerID, 0);
+		glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, &modelMatrix[0][0]);
+		glUniform3fv(cameraPositionID, 1, &camera[0]);
+		glUniform1i(diffuseMapID, 0);
+		glUniform1i(normalMapID, 1);
+		glUniform1i(roughnessMapID, 2);
+		glUniform1i(displacementMapID, 3);
 
 		glBindVertexArray(vertexArrayID);
 		glEnableVertexAttribArray(0);
@@ -627,18 +655,27 @@ struct GroundPlane {
 		glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 0, nullptr);
 
 		glActiveTexture(GL_TEXTURE0);
-		glBindTexture(GL_TEXTURE_2D, textureID);
+		glBindTexture(GL_TEXTURE_2D, diffuseTextureID);
+		glActiveTexture(GL_TEXTURE1);
+		glBindTexture(GL_TEXTURE_2D, normalTextureID);
+		glActiveTexture(GL_TEXTURE2);
+		glBindTexture(GL_TEXTURE_2D, roughnessTextureID);
+		glActiveTexture(GL_TEXTURE3);
+		glBindTexture(GL_TEXTURE_2D, displacementTextureID);
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBufferID);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
 		glBindVertexArray(0);
 	}
 
 	void cleanup() {
+		glDeleteTextures(1, &diffuseTextureID);
+		glDeleteTextures(1, &normalTextureID);
+		glDeleteTextures(1, &roughnessTextureID);
+		glDeleteTextures(1, &displacementTextureID);
 		glDeleteBuffers(1, &vertexBufferID);
 		glDeleteBuffers(1, &colorBufferID);
 		glDeleteBuffers(1, &uvBufferID);
 		glDeleteBuffers(1, &indexBufferID);
-		glDeleteTextures(1, &textureID);
 		glDeleteVertexArrays(1, &vertexArrayID);
 		glDeleteProgram(programID);
 	}
@@ -701,9 +738,13 @@ int main(void)
 	const std::string skyTexture = assetPath("texture/sky.png");
 	skybox.initializeSkybox(skyTexture.c_str());
 
-	const std::string sandTexture = assetPath("texture/sand_03_diff_4k.jpg");
+	const std::string sandDiffuse = assetPath("texture/sand_03_diff_4k.jpg");
+	const std::string sandNormal = assetPath("texture/sand_03_nor_gl_4k.exr");
+	const std::string sandRoughness = assetPath("texture/sand_03_rough_4k.exr");
+	const std::string sandDisplacement = assetPath("texture/sand_03_disp_4k.png");
 	GroundPlane ground;
-	if (!ground.initialize(sandTexture.c_str())) {
+	if (!ground.initialize(sandDiffuse.c_str(), sandNormal.c_str(),
+		sandRoughness.c_str(), sandDisplacement.c_str())) {
 		skybox.cleanup();
 		glfwTerminate();
 		return -1;
