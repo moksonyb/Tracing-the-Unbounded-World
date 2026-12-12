@@ -16,6 +16,8 @@
 #include <iomanip>
 #include <sstream>
 #include <exception>
+#include <cstring>
+#include <algorithm>
 #define _USE_MATH_DEFINES
 #include <math.h>
 
@@ -33,6 +35,30 @@ static double lastMouseX = 512.0;
 static double lastMouseY = 384.0;
 static const float mouseSensitivity = 0.1f;
 static const float walkingSpeed = 35.0f;
+static bool anisotropicFilteringAvailable = false;
+static GLfloat maxTextureAnisotropy = 1.0f;
+
+static void initializeAnisotropicFiltering() {
+	GLint extensionCount = 0;
+	glGetIntegerv(GL_NUM_EXTENSIONS, &extensionCount);
+	for (GLint i = 0; i < extensionCount; ++i) {
+		const char *extension =
+			reinterpret_cast<const char *>(glGetStringi(GL_EXTENSIONS, i));
+		if (extension &&
+			(std::strcmp(extension, "GL_EXT_texture_filter_anisotropic") == 0 ||
+			 std::strcmp(extension, "GL_ARB_texture_filter_anisotropic") == 0)) {
+			anisotropicFilteringAvailable = true;
+			glGetFloatv(0x84FF, &maxTextureAnisotropy);
+			maxTextureAnisotropy = std::min(maxTextureAnisotropy, 8.0f);
+			return;
+		}
+	}
+}
+
+static void applyAnisotropicFiltering() {
+	if (anisotropicFilteringAvailable)
+		glTexParameterf(GL_TEXTURE_2D, 0x84FE, maxTextureAnisotropy);
+}
 
 static std::string assetPath(const char *relative_path) {
 	return std::string(CGPROJECT_ASSET_DIR) + "/" + relative_path;
@@ -132,6 +158,7 @@ static GLuint LoadTextureExr(const char *texture_file_path, bool single_channel)
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		applyAnisotropicFiltering();
 		if (single_channel) {
 			glTexImage2D(GL_TEXTURE_2D, 0, GL_R16F, width, height, 0,
 				GL_RED, GL_FLOAT, textureData.data());
@@ -164,6 +191,7 @@ static GLuint LoadTextureDisplacement(const char *texture_file_path) {
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	applyAnisotropicFiltering();
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_R16, width, height, 0,
 		GL_RED, GL_UNSIGNED_SHORT, image);
 	glGenerateMipmap(GL_TEXTURE_2D);
@@ -188,6 +216,7 @@ static GLuint LoadTextureDiffuse(const char *texture_file_path) {
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	applyAnisotropicFiltering();
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8, width, height, 0,
 		GL_RGB, GL_UNSIGNED_BYTE, image);
 	glGenerateMipmap(GL_TEXTURE_2D);
@@ -548,8 +577,9 @@ struct GroundPlane {
 	GLint normalMapID = -1;
 	GLint roughnessMapID = -1;
 	GLint displacementMapID = -1;
+	GLint textureTileSizeID = -1;
 	const float radius = 60000.0f;
-	const float textureTileSize = 12.0f;
+	const float textureTileSize = 48.0f;
 
 	bool initialize(const char *diffusePath, const char *normalPath,
 		const char *roughnessPath, const char *displacementPath) {
@@ -603,6 +633,7 @@ struct GroundPlane {
 		normalMapID = glGetUniformLocation(programID, "normalMap");
 		roughnessMapID = glGetUniformLocation(programID, "roughnessMap");
 		displacementMapID = glGetUniformLocation(programID, "displacementMap");
+		textureTileSizeID = glGetUniformLocation(programID, "textureTileSize");
 		diffuseTextureID = LoadTextureDiffuse(diffusePath);
 		normalTextureID = LoadTextureExr(normalPath, false);
 		roughnessTextureID = LoadTextureExr(roughnessPath, true);
@@ -642,6 +673,7 @@ struct GroundPlane {
 		glUniform1i(normalMapID, 1);
 		glUniform1i(roughnessMapID, 2);
 		glUniform1i(displacementMapID, 3);
+		glUniform1f(textureTileSizeID, textureTileSize);
 
 		glBindVertexArray(vertexArrayID);
 		glEnableVertexAttribArray(0);
@@ -727,6 +759,7 @@ int main(void)
 		std::cerr << "Failed to initialize OpenGL context." << std::endl;
 		return -1;
 	}
+	initializeAnisotropicFiltering();
 
 	// Background
 	glClearColor(0.2f, 0.2f, 0.25f, 0.0f);

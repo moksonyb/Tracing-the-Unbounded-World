@@ -9,6 +9,7 @@ uniform sampler2D normalMap;
 uniform sampler2D roughnessMap;
 uniform sampler2D displacementMap;
 uniform vec3 cameraPosition;
+uniform float textureTileSize;
 
 out vec3 finalColor;
 
@@ -18,7 +19,8 @@ void main() {
     vec3 tangentViewDirection = vec3(
         viewDirection.x, -viewDirection.z, viewDirection.y);
     vec2 materialUV = uv + tangentViewDirection.xy
-        / max(tangentViewDirection.z, 0.15) * (height - 0.5) * 0.02;
+        / max(tangentViewDirection.z, 0.15) * (height - 0.5)
+        * (0.24 / textureTileSize);
 
     vec3 baseColor = texture(diffuseMap, materialUV).rgb * color;
     vec3 tangentNormal = texture(normalMap, materialUV).rgb * 2.0 - 1.0;
