@@ -6,6 +6,7 @@ if(APPLE)
 endif()
 
 find_package(OpenGL REQUIRED)
+find_package(OpenEXR REQUIRED)
 set (CMAKE_CXX_STANDARD 11)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
@@ -58,4 +59,5 @@ target_link_libraries(lab2_building
 	${OPENGL_LIBRARY}
 	glfw
 	glad
+	OpenEXR::OpenEXR
 )
