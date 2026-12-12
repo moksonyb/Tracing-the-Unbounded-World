@@ -7,12 +7,15 @@
 
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
+#include <OpenEXR/ImfArray.h>
+#include <OpenEXR/ImfRgbaFile.h>
 
 #include <vector>
 #include <iostream>
 #include <string>
 #include <iomanip>
 #include <sstream>
+#include <exception>
 #define _USE_MATH_DEFINES
 #include <math.h>
 
@@ -81,6 +84,114 @@ static GLuint LoadTextureSkybox(const char *texture_file_path) {
 
 	stbi_image_free(img);
 	stbi_set_flip_vertically_on_load(false);
+	return texture;
+}
+
+static GLuint LoadTextureExr(const char *texture_file_path, bool single_channel) {
+	try {
+		Imf::RgbaInputFile file(texture_file_path);
+		const IMATH_NAMESPACE::Box2i dataWindow = file.header().dataWindow();
+		if (dataWindow.min.x != 0 || dataWindow.min.y != 0) {
+			std::cerr << "Unsupported EXR data window in " << texture_file_path << std::endl;
+			return 0;
+		}
+
+		const int width = dataWindow.max.x + 1;
+		const int height = dataWindow.max.y + 1;
+		Imf::Array2D<Imf::Rgba> pixels;
+		pixels.resizeErase(height, width);
+		file.setFrameBuffer(&pixels[0][0], 1, width);
+		file.readPixels(0, height - 1);
+
+		std::vector<float> textureData;
+		if (single_channel) {
+			textureData.resize(static_cast<size_t>(width) * height);
+			for (int y = 0; y < height; ++y) {
+				for (int x = 0; x < width; ++x) {
+					textureData[static_cast<size_t>(y) * width + x] =
+						static_cast<float>(pixels[height - 1 - y][x].r);
+				}
+			}
+		} else {
+			textureData.resize(static_cast<size_t>(width) * height * 3);
+			for (int y = 0; y < height; ++y) {
+				for (int x = 0; x < width; ++x) {
+					const Imf::Rgba& pixel = pixels[height - 1 - y][x];
+					const size_t offset = (static_cast<size_t>(y) * width + x) * 3;
+					textureData[offset] = static_cast<float>(pixel.r);
+					textureData[offset + 1] = static_cast<float>(pixel.g);
+					textureData[offset + 2] = static_cast<float>(pixel.b);
+				}
+			}
+		}
+
+		GLuint texture;
+		glGenTextures(1, &texture);
+		glBindTexture(GL_TEXTURE_2D, texture);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		if (single_channel) {
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_R16F, width, height, 0,
+				GL_RED, GL_FLOAT, textureData.data());
+		} else {
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB16F, width, height, 0,
+				GL_RGB, GL_FLOAT, textureData.data());
+		}
+		glGenerateMipmap(GL_TEXTURE_2D);
+		return texture;
+	} catch (const std::exception& error) {
+		std::cerr << "Failed to load EXR texture " << texture_file_path
+			<< ": " << error.what() << std::endl;
+		return 0;
+	}
+}
+
+static GLuint LoadTextureDisplacement(const char *texture_file_path) {
+	int width, height, channels;
+	unsigned short *image = stbi_load_16(texture_file_path, &width, &height, &channels, 1);
+	if (!image) {
+		std::cerr << "Failed to load displacement texture " << texture_file_path
+			<< ": " << stbi_failure_reason() << std::endl;
+		return 0;
+	}
+
+	GLuint texture;
+	glGenTextures(1, &texture);
+	glBindTexture(GL_TEXTURE_2D, texture);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_R16, width, height, 0,
+		GL_RED, GL_UNSIGNED_SHORT, image);
+	glGenerateMipmap(GL_TEXTURE_2D);
+	stbi_image_free(image);
+	return texture;
+}
+
+static GLuint LoadTextureDiffuse(const char *texture_file_path) {
+	stbi_set_flip_vertically_on_load(false);
+	int width, height, channels;
+	unsigned char *image = stbi_load(texture_file_path, &width, &height, &channels, 3);
+	if (!image) {
+		std::cerr << "Failed to load diffuse texture " << texture_file_path
+			<< ": " << stbi_failure_reason() << std::endl;
+		return 0;
+	}
+
+	GLuint texture;
+	glGenTextures(1, &texture);
+	glBindTexture(GL_TEXTURE_2D, texture);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8, width, height, 0,
+		GL_RGB, GL_UNSIGNED_BYTE, image);
+	glGenerateMipmap(GL_TEXTURE_2D);
+	stbi_image_free(image);
 	return texture;
 }
 
