@@ -735,7 +735,7 @@ int main(void)
 	glEnable(GL_CULL_FACE);
 
 	Building skybox;
-	const std::string skyTexture = assetPath("texture/sky.png");
+	const std::string skyTexture = assetPath("texture/desert.png");
 	skybox.initializeSkybox(skyTexture.c_str());
 
 	const std::string sandDiffuse = assetPath("texture/sand_03_diff_4k.jpg");

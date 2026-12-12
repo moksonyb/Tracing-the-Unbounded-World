@@ -315,6 +315,9 @@ GLFW_USE_RETINA:BOOL=ON
 //Path to a library.
 IOKIT_FRAMEWORK:FILEPATH=/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/IOKit.framework
 
+//The directory containing a CMake configuration file for Imath.
+Imath_DIR:PATH=/opt/homebrew/lib/cmake/Imath
+
 //Takes an empty string or 64. Directory where lib will be installed:
 // lib or lib64
 LIB_SUFFIX:STRING=
@@ -330,6 +333,9 @@ OPENGL_gl_LIBRARY:FILEPATH=/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/S
 
 //OpenGL GLU library
 OPENGL_glu_LIBRARY:FILEPATH=/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/OpenGL.framework
+
+//The directory containing a CMake configuration file for OpenEXR.
+OpenEXR_DIR:PATH=/opt/homebrew/lib/cmake/OpenEXR
 
 //Value Computed by CMake
 cgproject_BINARY_DIR:STATIC=/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build
@@ -351,6 +357,12 @@ glad_SOURCE_DIR:STATIC=/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing th
 
 //Dependencies for the target
 glfw_LIB_DEPENDS:STATIC=general;/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/Cocoa.framework;general;/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/OpenGL.framework;general;/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/IOKit.framework;general;/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/CoreFoundation.framework;general;/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/CoreVideo.framework;
+
+//The directory containing a CMake configuration file for libdeflate.
+libdeflate_DIR:PATH=/opt/homebrew/lib/cmake/libdeflate
+
+//The directory containing a CMake configuration file for openjph.
+openjph_DIR:PATH=/opt/homebrew/lib/cmake/openjph
 
 
 ########################
