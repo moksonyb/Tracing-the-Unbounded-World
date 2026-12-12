@@ -577,12 +577,16 @@ struct GroundPlane {
 	GLint normalMapID = -1;
 	GLint roughnessMapID = -1;
 	GLint displacementMapID = -1;
+	GLint skyboxMapID = -1;
 	GLint textureTileSizeID = -1;
+	GLuint skyboxTextureID = 0;
 	const float radius = 60000.0f;
 	const float textureTileSize = 48.0f;
 
 	bool initialize(const char *diffusePath, const char *normalPath,
-		const char *roughnessPath, const char *displacementPath) {
+		const char *roughnessPath, const char *displacementPath,
+		GLuint skyboxTexture) {
+		skyboxTextureID = skyboxTexture;
 		const GLfloat vertices[] = {
 			-1.0f, 0.0f,  1.0f,
 			 1.0f, 0.0f,  1.0f,
@@ -633,6 +637,7 @@ struct GroundPlane {
 		normalMapID = glGetUniformLocation(programID, "normalMap");
 		roughnessMapID = glGetUniformLocation(programID, "roughnessMap");
 		displacementMapID = glGetUniformLocation(programID, "displacementMap");
+		skyboxMapID = glGetUniformLocation(programID, "skyboxMap");
 		textureTileSizeID = glGetUniformLocation(programID, "textureTileSize");
 		diffuseTextureID = LoadTextureDiffuse(diffusePath);
 		normalTextureID = LoadTextureExr(normalPath, false);
@@ -673,6 +678,7 @@ struct GroundPlane {
 		glUniform1i(normalMapID, 1);
 		glUniform1i(roughnessMapID, 2);
 		glUniform1i(displacementMapID, 3);
+		glUniform1i(skyboxMapID, 4);
 		glUniform1f(textureTileSizeID, textureTileSize);
 
 		glBindVertexArray(vertexArrayID);
@@ -694,6 +700,8 @@ struct GroundPlane {
 		glBindTexture(GL_TEXTURE_2D, roughnessTextureID);
 		glActiveTexture(GL_TEXTURE3);
 		glBindTexture(GL_TEXTURE_2D, displacementTextureID);
+		glActiveTexture(GL_TEXTURE4);
+		glBindTexture(GL_TEXTURE_2D, skyboxTextureID);
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBufferID);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
 		glBindVertexArray(0);
@@ -777,7 +785,7 @@ int main(void)
 	const std::string sandDisplacement = assetPath("texture/sand_03_disp_4k.png");
 	GroundPlane ground;
 	if (!ground.initialize(sandDiffuse.c_str(), sandNormal.c_str(),
-		sandRoughness.c_str(), sandDisplacement.c_str())) {
+		sandRoughness.c_str(), sandDisplacement.c_str(), skybox.textureID)) {
 		skybox.cleanup();
 		glfwTerminate();
 		return -1;
