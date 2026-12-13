@@ -3,13 +3,17 @@
 in vec3 color;
 in vec2 uv;
 in vec3 worldPosition;
+in vec4 lightSpacePosition;
 
 uniform sampler2D diffuseMap;
 uniform sampler2D normalMap;
 uniform sampler2D roughnessMap;
 uniform sampler2D displacementMap;
 uniform sampler2D skyboxMap;
+uniform sampler2D shadowMap;
 uniform vec3 cameraPosition;
+uniform vec3 lightPosition;
+uniform vec3 lightIntensity;
 uniform float textureTileSize;
 
 out vec3 finalColor;
@@ -57,6 +61,27 @@ vec3 sampleSkybox(vec3 direction) {
     return pow(texture(skyboxMap, atlasUV).rgb, vec3(2.2));
 }
 
+float shadowVisibility(vec4 lightSpacePosition) {
+    vec3 shadowCoordinates = lightSpacePosition.xyz / lightSpacePosition.w;
+    shadowCoordinates = shadowCoordinates * 0.5 + 0.5;
+    if (shadowCoordinates.x < 0.0 || shadowCoordinates.x > 1.0 ||
+        shadowCoordinates.y < 0.0 || shadowCoordinates.y > 1.0 ||
+        shadowCoordinates.z < 0.0 || shadowCoordinates.z > 1.0)
+        return 1.0;
+
+    vec2 texelSize = 1.0 / vec2(textureSize(shadowMap, 0));
+    float visibility = 0.0;
+    for (int x = -1; x <= 1; ++x) {
+        for (int y = -1; y <= 1; ++y) {
+            vec2 sampleUV = shadowCoordinates.xy + vec2(x, y) * texelSize;
+            float existingDepth = texture(shadowMap, sampleUV).r;
+            visibility += shadowCoordinates.z >= existingDepth + 0.0004
+                ? 0.2 : 1.0;
+        }
+    }
+    return visibility / 9.0;
+}
+
 void main() {
     float height = texture(displacementMap, uv).r;
     vec3 viewDirection = normalize(cameraPosition - worldPosition);
@@ -72,17 +97,24 @@ void main() {
         tangentNormal.x, tangentNormal.z, -tangentNormal.y));
     float roughness = clamp(texture(roughnessMap, materialUV).r, 0.04, 1.0);
 
-    vec3 lightDirection = normalize(vec3(0.35, 0.82, 0.45));
+    vec3 lightVector = lightPosition - worldPosition;
+    float distanceSquared = max(dot(lightVector, lightVector), 1.0);
+    vec3 lightDirection = normalize(lightVector);
     float diffuse = max(dot(normal, lightDirection), 0.0);
     vec3 halfDirection = normalize(lightDirection + viewDirection);
     float specularPower = mix(128.0, 4.0, roughness);
     float specular = pow(max(dot(normal, halfDirection), 0.0), specularPower)
         * (1.0 - roughness) * 0.18;
 
-    vec3 linearColor = baseColor * (0.28 + 0.72 * diffuse) + vec3(specular);
+    vec3 radiance = baseColor * 0.08 +
+        baseColor * lightIntensity * diffuse / distanceSquared +
+        vec3(specular);
+    float shadow = shadowVisibility(lightSpacePosition);
+    vec3 mapped = (radiance * shadow) /
+        (vec3(1.0) + radiance * shadow);
     vec3 skyboxColor = sampleSkybox(normalize(worldPosition - cameraPosition));
     float horizonBlend = smoothstep(
         600.0, 7500.0, length(worldPosition - cameraPosition));
-    linearColor = mix(linearColor, skyboxColor, horizonBlend);
+    vec3 linearColor = mix(mapped, skyboxColor, horizonBlend);
     finalColor = pow(max(linearColor, vec3(0.0)), vec3(1.0 / 2.2));
 }

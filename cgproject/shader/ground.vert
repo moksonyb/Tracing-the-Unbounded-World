@@ -6,10 +6,12 @@ layout(location = 2) in vec2 vertexUV;
 
 uniform mat4 MVP;
 uniform mat4 Model;
+uniform mat4 lightSpaceMatrix;
 
 out vec3 color;
 out vec2 uv;
 out vec3 worldPosition;
+out vec4 lightSpacePosition;
 
 void main() {
     vec4 world = Model * vec4(vertexPosition, 1.0);
@@ -17,4 +19,5 @@ void main() {
     color = vertexColor;
     uv = vertexUV;
     worldPosition = world.xyz;
+    lightSpacePosition = lightSpaceMatrix * world;
 }

@@ -766,6 +766,11 @@ struct VegetationWorld {
 	GLint modelMatrixID = -1;
 	GLint baseColorID = -1;
 	GLint textureEnabledID = -1;
+	GLint lightSpaceMatrixID = -1;
+	GLint shadowMapID = -1;
+	GLint cameraPositionID = -1;
+	GLint lightPositionID = -1;
+	GLint lightIntensityID = -1;
 
 	bool initialize() {
 		const std::string vertexShader = assetPath("shader/vegetation.vert");
@@ -781,8 +786,15 @@ struct VegetationWorld {
 		baseColorID = glGetUniformLocation(programID, "baseColorFactor");
 		textureEnabledID =
 			glGetUniformLocation(programID, "hasBaseColorTexture");
+		lightSpaceMatrixID =
+			glGetUniformLocation(programID, "lightSpaceMatrix");
+		shadowMapID = glGetUniformLocation(programID, "shadowMap");
+		cameraPositionID = glGetUniformLocation(programID, "cameraPosition");
+		lightPositionID = glGetUniformLocation(programID, "lightPosition");
+		lightIntensityID = glGetUniformLocation(programID, "lightIntensity");
 		glUseProgram(programID);
 		glUniform1i(glGetUniformLocation(programID, "baseColorTexture"), 0);
+		glUniform1i(shadowMapID, 5);
 
 		const char* modelPaths[] = {
 			"model/cactus/cactus1.glb",
@@ -881,8 +893,18 @@ struct VegetationWorld {
 		}
 	}
 
-	void render(const glm::mat4& cameraMatrix, const glm::vec3& camera) const {
+	void render(const glm::mat4& cameraMatrix, const glm::vec3& camera,
+		const glm::mat4& lightSpaceMatrix, GLuint shadowTexture,
+		const glm::vec3& lightPosition,
+		const glm::vec3& lightIntensity) const {
 		glUseProgram(programID);
+		glUniformMatrix4fv(lightSpaceMatrixID, 1, GL_FALSE,
+			&lightSpaceMatrix[0][0]);
+		glUniform3fv(cameraPositionID, 1, &camera[0]);
+		glUniform3fv(lightPositionID, 1, &lightPosition[0]);
+		glUniform3fv(lightIntensityID, 1, &lightIntensity[0]);
+		glActiveTexture(GL_TEXTURE5);
+		glBindTexture(GL_TEXTURE_2D, shadowTexture);
 		for (const auto& chunk : chunks) {
 			for (const Instance& instance : chunk.second.instances) {
 				if (glm::distance(camera, instance.position) > renderDistance)
@@ -950,6 +972,10 @@ struct GroundPlane {
 	GLint displacementMapID = -1;
 	GLint skyboxMapID = -1;
 	GLint textureTileSizeID = -1;
+	GLint lightSpaceMatrixID = -1;
+	GLint shadowMapID = -1;
+	GLint lightPositionID = -1;
+	GLint lightIntensityID = -1;
 	GLuint skyboxTextureID = 0;
 	const float radius = 60000.0f;
 	const float textureTileSize = 48.0f;
@@ -1010,6 +1036,11 @@ struct GroundPlane {
 		displacementMapID = glGetUniformLocation(programID, "displacementMap");
 		skyboxMapID = glGetUniformLocation(programID, "skyboxMap");
 		textureTileSizeID = glGetUniformLocation(programID, "textureTileSize");
+		lightSpaceMatrixID =
+			glGetUniformLocation(programID, "lightSpaceMatrix");
+		shadowMapID = glGetUniformLocation(programID, "shadowMap");
+		lightPositionID = glGetUniformLocation(programID, "lightPosition");
+		lightIntensityID = glGetUniformLocation(programID, "lightIntensity");
 		diffuseTextureID = LoadTextureDiffuse(diffusePath);
 		normalTextureID = LoadTextureExr(normalPath, false);
 		roughnessTextureID = LoadTextureExr(roughnessPath, true);
@@ -1022,7 +1053,10 @@ struct GroundPlane {
 		return true;
 	}
 
-	void render(const glm::mat4& viewProjection, const glm::vec3& camera) const {
+	void render(const glm::mat4& viewProjection, const glm::vec3& camera,
+		const glm::mat4& lightSpaceMatrix, GLuint shadowTexture,
+		const glm::vec3& lightPosition,
+		const glm::vec3& lightIntensity) const {
 		const float left = (camera.x - radius) / textureTileSize;
 		const float right = (camera.x + radius) / textureTileSize;
 		const float nearV = (camera.z - radius) / textureTileSize;
@@ -1044,12 +1078,17 @@ struct GroundPlane {
 		glUseProgram(programID);
 		glUniformMatrix4fv(mvpMatrixID, 1, GL_FALSE, &mvp[0][0]);
 		glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, &modelMatrix[0][0]);
+		glUniformMatrix4fv(lightSpaceMatrixID, 1, GL_FALSE,
+			&lightSpaceMatrix[0][0]);
 		glUniform3fv(cameraPositionID, 1, &camera[0]);
+		glUniform3fv(lightPositionID, 1, &lightPosition[0]);
+		glUniform3fv(lightIntensityID, 1, &lightIntensity[0]);
 		glUniform1i(diffuseMapID, 0);
 		glUniform1i(normalMapID, 1);
 		glUniform1i(roughnessMapID, 2);
 		glUniform1i(displacementMapID, 3);
 		glUniform1i(skyboxMapID, 4);
+		glUniform1i(shadowMapID, 5);
 		glUniform1f(textureTileSizeID, textureTileSize);
 
 		glBindVertexArray(vertexArrayID);
@@ -1073,6 +1112,8 @@ struct GroundPlane {
 		glBindTexture(GL_TEXTURE_2D, displacementTextureID);
 		glActiveTexture(GL_TEXTURE4);
 		glBindTexture(GL_TEXTURE_2D, skyboxTextureID);
+		glActiveTexture(GL_TEXTURE5);
+		glBindTexture(GL_TEXTURE_2D, shadowTexture);
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBufferID);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
 		glBindVertexArray(0);
@@ -1306,7 +1347,6 @@ int main(void)
 		glfwTerminate();
 		return -1;
 	}
-
 	ShadowMap shadowMap;
 	if (!shadowMap.initialize()) {
 		vegetation.cleanup();
@@ -1356,7 +1396,6 @@ int main(void)
 			shadowMap.depthProgramID, shadowMap.depthMvpMatrixID);
 		shadowMap.end(framebufferWidth, framebufferHeight);
 
-
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		skybox.position = cameraPosition;
 		glDepthMask(GL_FALSE);
@@ -1364,8 +1403,10 @@ int main(void)
 		skybox.render(viewProjection);
 		glEnable(GL_CULL_FACE);
 		glDepthMask(GL_TRUE);
-		ground.render(viewProjection, cameraPosition);
-		vegetation.render(viewProjection, cameraPosition);
+		ground.render(viewProjection, cameraPosition, lightSpaceMatrix,
+			shadowMap.depthTextureID, lightPosition, sceneLightIntensity);
+		vegetation.render(viewProjection, cameraPosition, lightSpaceMatrix,
+			shadowMap.depthTextureID, lightPosition, sceneLightIntensity);
 
 		++frames;
 		fpsElapsed += deltaTime;
