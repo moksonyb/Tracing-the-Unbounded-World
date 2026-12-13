@@ -1177,7 +1177,7 @@ struct GroundPlane {
 	}
 };
 
-static const glm::vec3 sceneLightDirection(-0.45f, 0.82f, 0.35f);
+static const glm::vec3 sceneLightOffset(1169.416f, 860.365f, -377.147f);
 static const glm::vec3 sceneLightIntensity(3000000.0f);
 
 struct ShadowMap {
@@ -1192,8 +1192,7 @@ struct ShadowMap {
 
 	glm::vec3 snappedTarget(const glm::vec3& camera, float halfExtent) const {
 		const glm::vec3 target(camera.x, -10.0f, camera.z);
-		const glm::vec3 lightPosition =
-			target + glm::normalize(sceneLightDirection) * 1500.0f;
+		const glm::vec3 lightPosition = target + sceneLightOffset;
 		const glm::mat4 lightView =
 			glm::lookAt(lightPosition, target, worldUp);
 		const glm::mat3 lightRotation(lightView);
@@ -1211,16 +1210,14 @@ struct ShadowMap {
 
 	glm::vec3 lightPosition(const glm::vec3& camera) const {
 		const glm::vec3 target(camera.x, -10.0f, camera.z);
-		return target +
-			glm::normalize(sceneLightDirection) * 1500.0f;
+		return target + sceneLightOffset;
 	}
 
 	glm::mat4 lightSpaceMatrix(
 		const glm::vec3& camera, float halfExtent) const {
 		const glm::vec3 target = snappedTarget(camera, halfExtent);
 		const glm::mat4 lightView = glm::lookAt(
-			target + glm::normalize(sceneLightDirection) * 1500.0f,
-			target, worldUp);
+			target + sceneLightOffset, target, worldUp);
 		const glm::mat4 lightProjection = glm::ortho(
 			-halfExtent, halfExtent, -halfExtent, halfExtent, 1.0f, 3200.0f);
 		return lightProjection * lightView;
