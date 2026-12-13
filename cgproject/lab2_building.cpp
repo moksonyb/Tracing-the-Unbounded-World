@@ -1058,6 +1058,120 @@ struct GroundPlane {
 	}
 };
 
+static const glm::vec3 sceneLightDirection(-0.45f, 0.82f, 0.35f);
+static const glm::vec3 sceneLightIntensity(3000000.0f);
+
+struct ShadowMap {
+	static const int resolution = 4096;
+	static constexpr float halfExtent = 1300.0f;
+	GLuint framebufferID = 0;
+	GLuint depthTextureID = 0;
+	GLuint depthProgramID = 0;
+	GLint depthMvpMatrixID = -1;
+
+	glm::vec3 snappedTarget(const glm::vec3& camera) const {
+		const glm::vec3 target(camera.x, -10.0f, camera.z);
+		const glm::vec3 lightPosition =
+			target + glm::normalize(sceneLightDirection) * 1500.0f;
+		const glm::mat4 lightView =
+			glm::lookAt(lightPosition, target, worldUp);
+		const glm::mat3 lightRotation(lightView);
+		const glm::vec3 targetInLight = lightRotation * target;
+		const float texelWorldSize = 2.0f * halfExtent / resolution;
+		const glm::vec3 snappedTargetInLight(
+			static_cast<float>(std::round(targetInLight.x / texelWorldSize))
+				* texelWorldSize,
+			static_cast<float>(std::round(targetInLight.y / texelWorldSize))
+				* texelWorldSize,
+			targetInLight.z);
+		const glm::vec3 offsetInLight = snappedTargetInLight - targetInLight;
+		return target + glm::transpose(lightRotation) * offsetInLight;
+	}
+
+	glm::vec3 lightPosition(const glm::vec3& camera) const {
+		const glm::vec3 target(camera.x, -10.0f, camera.z);
+		return target +
+			glm::normalize(sceneLightDirection) * 1500.0f;
+	}
+
+	glm::mat4 lightSpaceMatrix(const glm::vec3& camera) const {
+		const glm::vec3 target = snappedTarget(camera);
+		const glm::mat4 lightView = glm::lookAt(
+			target + glm::normalize(sceneLightDirection) * 1500.0f,
+			target, worldUp);
+		const glm::mat4 lightProjection = glm::ortho(
+			-halfExtent, halfExtent, -halfExtent, halfExtent, 1.0f, 3200.0f);
+		return lightProjection * lightView;
+	}
+
+	bool initialize() {
+		glGenTextures(1, &depthTextureID);
+		glBindTexture(GL_TEXTURE_2D, depthTextureID);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24,
+			resolution, resolution, 0, GL_DEPTH_COMPONENT,
+			GL_UNSIGNED_INT, nullptr);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+		const GLfloat borderColor[] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColor);
+
+		glGenFramebuffers(1, &framebufferID);
+		glBindFramebuffer(GL_FRAMEBUFFER, framebufferID);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
+			GL_TEXTURE_2D, depthTextureID, 0);
+		glDrawBuffer(GL_NONE);
+		glReadBuffer(GL_NONE);
+		const bool framebufferComplete =
+			glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+		if (!framebufferComplete) {
+			std::cerr << "Failed to create shadow-map framebuffer." << std::endl;
+			cleanup();
+			return false;
+		}
+
+		const std::string vertexShader = assetPath("shader/shadow_depth.vert");
+		const std::string fragmentShader = assetPath("shader/shadow_depth.frag");
+		depthProgramID = LoadShadersFromFile(
+			vertexShader.c_str(), fragmentShader.c_str());
+		if (depthProgramID == 0) {
+			std::cerr << "Failed to load shadow depth shaders." << std::endl;
+			cleanup();
+			return false;
+		}
+		depthMvpMatrixID = glGetUniformLocation(depthProgramID, "MVP");
+		return true;
+	}
+
+	void begin() const {
+		glBindFramebuffer(GL_FRAMEBUFFER, framebufferID);
+		glViewport(0, 0, resolution, resolution);
+		glClear(GL_DEPTH_BUFFER_BIT);
+		glEnable(GL_POLYGON_OFFSET_FILL);
+		glPolygonOffset(2.0f, 4.0f);
+	}
+
+	void end(int viewportWidth, int viewportHeight) const {
+		glDisable(GL_POLYGON_OFFSET_FILL);
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+		glViewport(0, 0, viewportWidth, viewportHeight);
+	}
+
+	void cleanup() {
+		if (framebufferID != 0)
+			glDeleteFramebuffers(1, &framebufferID);
+		if (depthTextureID != 0)
+			glDeleteTextures(1, &depthTextureID);
+		if (depthProgramID != 0)
+			glDeleteProgram(depthProgramID);
+		framebufferID = 0;
+		depthTextureID = 0;
+		depthProgramID = 0;
+	}
+};
+
 static void updateCameraFront() {
 	const float yaw = glm::radians(cameraYaw);
 	const float pitch = glm::radians(cameraPitch);
