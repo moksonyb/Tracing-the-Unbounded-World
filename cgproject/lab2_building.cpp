@@ -1,16 +1,25 @@
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/quaternion.hpp>
 
 #include <render/shader.h>
 
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
+#define TINYGLTF_NO_INCLUDE_STB_IMAGE
+#define TINYGLTF_NO_STB_IMAGE_WRITE
+#define TINYGLTF_IMPLEMENTATION
+#include <tiny_gltf.h>
 #include <OpenEXR/ImfArray.h>
 #include <OpenEXR/ImfRgbaFile.h>
 
 #include <vector>
+#include <map>
+#include <set>
+#include <cstdint>
 #include <iostream>
 #include <string>
 #include <iomanip>
@@ -556,6 +565,270 @@ struct Building {
 		glDeleteTextures(1, &textureID);
 		glDeleteVertexArrays(1, &vertexArrayID);
 		glDeleteProgram(programID);
+	}
+};
+
+struct GLTFModel {
+	struct Primitive {
+		GLuint vertexArray = 0;
+		GLuint texture = 0;
+		GLsizei indexCount = 0;
+		GLenum indexType = GL_UNSIGNED_INT;
+		GLenum mode = GL_TRIANGLES;
+		size_t indexOffset = 0;
+		glm::mat4 nodeTransform = glm::mat4(1.0f);
+		glm::vec4 baseColor = glm::vec4(1.0f);
+		bool hasTexture = false;
+	};
+
+	std::vector<Primitive> primitives;
+	std::vector<GLuint> buffers;
+	std::vector<GLuint> vertexArrays;
+	std::vector<GLuint> textures;
+	std::vector<GLuint> texturesByImage;
+
+	GLuint loadBaseColorTexture(const tinygltf::Model& model, int materialIndex) {
+		if (materialIndex < 0 ||
+			static_cast<size_t>(materialIndex) >= model.materials.size())
+			return 0;
+		const tinygltf::Material& material = model.materials[materialIndex];
+		const int textureIndex =
+			material.pbrMetallicRoughness.baseColorTexture.index;
+		if (textureIndex < 0 ||
+			static_cast<size_t>(textureIndex) >= model.textures.size())
+			return 0;
+
+		const int imageIndex = model.textures[textureIndex].source;
+		if (imageIndex < 0 || static_cast<size_t>(imageIndex) >= model.images.size())
+			return 0;
+		if (texturesByImage[imageIndex] != 0)
+			return texturesByImage[imageIndex];
+
+		const tinygltf::Image& image = model.images[imageIndex];
+		if (image.image.empty() || image.bits != 8 ||
+			image.width <= 0 || image.height <= 0)
+			return 0;
+
+		GLenum format = 0;
+		GLenum internalFormat = 0;
+		switch (image.component) {
+		case 1: format = GL_RED; internalFormat = GL_R8; break;
+		case 2: format = GL_RG; internalFormat = GL_RG8; break;
+		case 3: format = GL_RGB; internalFormat = GL_SRGB8; break;
+		case 4: format = GL_RGBA; internalFormat = GL_SRGB8_ALPHA8; break;
+		default: return 0;
+		}
+
+		GLuint texture = 0;
+		glGenTextures(1, &texture);
+		glBindTexture(GL_TEXTURE_2D, texture);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+			GL_LINEAR_MIPMAP_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, image.width, image.height,
+			0, format, GL_UNSIGNED_BYTE, image.image.data());
+		glGenerateMipmap(GL_TEXTURE_2D);
+		textures.push_back(texture);
+		texturesByImage[imageIndex] = texture;
+		return texture;
+	}
+
+	glm::mat4 getNodeTransform(const tinygltf::Node& node) const {
+		if (node.matrix.size() == 16)
+			return glm::make_mat4(node.matrix.data());
+
+		glm::mat4 transform(1.0f);
+		if (node.translation.size() == 3)
+			transform = glm::translate(transform, glm::vec3(
+				node.translation[0], node.translation[1], node.translation[2]));
+		if (node.rotation.size() == 4) {
+			const glm::quat rotation(node.rotation[3], node.rotation[0],
+				node.rotation[1], node.rotation[2]);
+			transform *= glm::mat4_cast(rotation);
+		}
+		if (node.scale.size() == 3)
+			transform = glm::scale(transform, glm::vec3(
+				node.scale[0], node.scale[1], node.scale[2]));
+		return transform;
+	}
+
+	bool addNode(tinygltf::Model& model, int nodeIndex,
+		const glm::mat4& parentTransform) {
+		if (nodeIndex < 0 || static_cast<size_t>(nodeIndex) >= model.nodes.size())
+			return false;
+		const tinygltf::Node& node = model.nodes[nodeIndex];
+		const glm::mat4 nodeTransform = parentTransform * getNodeTransform(node);
+		if (node.mesh >= 0) {
+			if (static_cast<size_t>(node.mesh) >= model.meshes.size())
+				return false;
+			const tinygltf::Mesh& mesh = model.meshes[node.mesh];
+			for (const tinygltf::Primitive& source : mesh.primitives) {
+				const auto positionIt = source.attributes.find("POSITION");
+				const tinygltf::Accessor* indices = source.indices >= 0 &&
+					static_cast<size_t>(source.indices) < model.accessors.size()
+					? &model.accessors[source.indices] : nullptr;
+				if (positionIt == source.attributes.end() || !indices ||
+					indices->bufferView < 0 ||
+					static_cast<size_t>(indices->bufferView) >= buffers.size()) {
+					std::cerr << "Skipping unsupported primitive in GLB model."
+						<< std::endl;
+					continue;
+				}
+
+				GLuint vertexArray = 0;
+				glGenVertexArrays(1, &vertexArray);
+				glBindVertexArray(vertexArray);
+				for (const auto& attribute : source.attributes) {
+					int location = -1;
+					if (attribute.first == "POSITION") location = 0;
+					else if (attribute.first == "NORMAL") location = 1;
+					else if (attribute.first == "TEXCOORD_0") location = 2;
+					if (location < 0 || attribute.second < 0 ||
+						static_cast<size_t>(attribute.second) >= model.accessors.size())
+						continue;
+
+					const tinygltf::Accessor& accessor =
+						model.accessors[attribute.second];
+					if (accessor.bufferView < 0 ||
+						static_cast<size_t>(accessor.bufferView) >= buffers.size())
+						continue;
+					const tinygltf::BufferView& view =
+						model.bufferViews[accessor.bufferView];
+					const int stride = accessor.ByteStride(view);
+					if (stride < 0)
+						continue;
+
+					glBindBuffer(GL_ARRAY_BUFFER, buffers[accessor.bufferView]);
+					glEnableVertexAttribArray(location);
+					glVertexAttribPointer(location, accessor.type,
+						accessor.componentType,
+						accessor.normalized ? GL_TRUE : GL_FALSE, stride,
+						reinterpret_cast<const void*>(
+							static_cast<uintptr_t>(accessor.byteOffset)));
+				}
+
+				glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, buffers[indices->bufferView]);
+				Primitive primitive;
+				primitive.vertexArray = vertexArray;
+				primitive.indexCount = static_cast<GLsizei>(indices->count);
+				primitive.indexType = indices->componentType;
+				primitive.indexOffset = indices->byteOffset;
+				primitive.mode = source.mode < 0 ? GL_TRIANGLES : source.mode;
+				primitive.nodeTransform = nodeTransform;
+				if (source.material >= 0 &&
+					static_cast<size_t>(source.material) < model.materials.size()) {
+					const tinygltf::Material& material =
+						model.materials[source.material];
+					const std::vector<double>& color =
+						material.pbrMetallicRoughness.baseColorFactor;
+					if (color.size() == 4)
+						primitive.baseColor = glm::vec4(
+							color[0], color[1], color[2], color[3]);
+					primitive.texture = loadBaseColorTexture(model, source.material);
+					primitive.hasTexture = primitive.texture != 0;
+				}
+				primitives.push_back(primitive);
+				vertexArrays.push_back(vertexArray);
+			}
+		}
+
+		for (int child : node.children) {
+			if (!addNode(model, child, nodeTransform))
+				return false;
+		}
+		return true;
+	}
+
+	bool load(const std::string& path) {
+		tinygltf::TinyGLTF loader;
+		tinygltf::Model model;
+		std::string error;
+		std::string warning;
+		if (!loader.LoadBinaryFromFile(&model, &error, &warning, path)) {
+			std::cerr << "Failed to load GLB " << path << ": "
+				<< (error.empty() ? warning : error) << std::endl;
+			return false;
+		}
+		if (!warning.empty())
+			std::cerr << "GLB warning for " << path << ": " << warning << std::endl;
+
+		texturesByImage.resize(model.images.size(), 0);
+		buffers.resize(model.bufferViews.size(), 0);
+		for (size_t i = 0; i < model.bufferViews.size(); ++i) {
+			const tinygltf::BufferView& view = model.bufferViews[i];
+			if (view.buffer < 0 ||
+				static_cast<size_t>(view.buffer) >= model.buffers.size())
+				continue;
+			const tinygltf::Buffer& buffer = model.buffers[view.buffer];
+			if (view.byteOffset + view.byteLength > buffer.data.size())
+				continue;
+			glGenBuffers(1, &buffers[i]);
+			glBindBuffer(GL_ARRAY_BUFFER, buffers[i]);
+			glBufferData(GL_ARRAY_BUFFER, view.byteLength,
+				buffer.data.data() + view.byteOffset, GL_STATIC_DRAW);
+		}
+
+		if (model.defaultScene < 0 ||
+			static_cast<size_t>(model.defaultScene) >= model.scenes.size()) {
+			std::cerr << "GLB model has no default scene: " << path << std::endl;
+			cleanup();
+			return false;
+		}
+		const tinygltf::Scene& scene = model.scenes[model.defaultScene];
+		for (int root : scene.nodes) {
+			if (!addNode(model, root, glm::mat4(1.0f))) {
+				std::cerr << "Invalid node hierarchy in GLB model: " << path
+					<< std::endl;
+				cleanup();
+				return false;
+			}
+		}
+		if (primitives.empty()) {
+			std::cerr << "GLB model contains no drawable primitives: " << path
+				<< std::endl;
+			cleanup();
+			return false;
+		}
+		glBindVertexArray(0);
+		return true;
+	}
+
+	void render(const glm::mat4& cameraMatrix, const glm::mat4& instanceTransform,
+		GLuint mvpMatrixID, GLuint modelMatrixID, GLuint baseColorID,
+		GLuint textureEnabledID) const {
+		for (const Primitive& primitive : primitives) {
+			const glm::mat4 modelMatrix =
+				instanceTransform * primitive.nodeTransform;
+			const glm::mat4 mvp = cameraMatrix * modelMatrix;
+			glUniformMatrix4fv(mvpMatrixID, 1, GL_FALSE, &mvp[0][0]);
+			glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, &modelMatrix[0][0]);
+			glUniform4fv(baseColorID, 1, &primitive.baseColor[0]);
+			glUniform1i(textureEnabledID, primitive.hasTexture ? 1 : 0);
+			glActiveTexture(GL_TEXTURE0);
+			glBindTexture(GL_TEXTURE_2D, primitive.texture);
+			glBindVertexArray(primitive.vertexArray);
+			glDrawElements(primitive.mode, primitive.indexCount,
+				primitive.indexType, reinterpret_cast<const void*>(
+					static_cast<uintptr_t>(primitive.indexOffset)));
+		}
+		glBindVertexArray(0);
+	}
+
+	void cleanup() {
+		if (!vertexArrays.empty())
+			glDeleteVertexArrays(static_cast<GLsizei>(vertexArrays.size()),
+				vertexArrays.data());
+		if (!buffers.empty())
+			glDeleteBuffers(static_cast<GLsizei>(buffers.size()), buffers.data());
+		if (!textures.empty())
+			glDeleteTextures(static_cast<GLsizei>(textures.size()), textures.data());
+		primitives.clear();
+		vertexArrays.clear();
+		buffers.clear();
+		textures.clear();
+		texturesByImage.clear();
 	}
 };
 
