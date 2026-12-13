@@ -714,6 +714,20 @@ struct GLTFModel {
 		glBindVertexArray(0);
 	}
 
+	void renderDepth(const glm::mat4& lightSpaceMatrix,
+		const glm::mat4& instanceTransform, GLint depthMvpMatrixID) const {
+		for (const Primitive& primitive : primitives) {
+			const glm::mat4 modelMatrix =
+				instanceTransform * primitive.nodeTransform;
+			const glm::mat4 mvp = lightSpaceMatrix * modelMatrix;
+			glUniformMatrix4fv(depthMvpMatrixID, 1, GL_FALSE, &mvp[0][0]);
+			glBindVertexArray(primitive.vertexArray);
+			glDrawElements(primitive.mode, primitive.indexCount,
+				primitive.indexType, reinterpret_cast<const void*>(
+					static_cast<uintptr_t>(primitive.indexOffset)));
+		}
+	}
+
 	void cleanup() {
 		if (!vertexArrays.empty())
 			glDeleteVertexArrays(static_cast<GLsizei>(vertexArrays.size()),
@@ -803,7 +817,7 @@ struct VegetationWorld {
 					0xb7e15162u) * 0.75f +
 					valueNoise(x * 0.047f, z * 0.047f, 0xdeadbeefu) * 0.25f;
 				if (density < -0.20f ||
-					randomGrid(seedX, seedZ, 0x85ebca6bu) > 0.62f ||
+					randomGrid(seedX, seedZ, 0x85ebca6bu) > 0.11f ||
 					(x * x + z * z) < 24.0f * 24.0f)
 					continue;
 
@@ -882,6 +896,26 @@ struct VegetationWorld {
 					mvpMatrixID, modelMatrixID, baseColorID, textureEnabledID);
 			}
 		}
+	}
+
+	void renderDepth(const glm::mat4& lightSpaceMatrix,
+		const glm::vec3& camera, GLuint depthProgramID,
+		GLint depthMvpMatrixID) const {
+		glUseProgram(depthProgramID);
+		for (const auto& chunk : chunks) {
+			for (const Instance& instance : chunk.second.instances) {
+				if (glm::distance(camera, instance.position) > renderDistance)
+					continue;
+				glm::mat4 transform(1.0f);
+				transform = glm::translate(transform, instance.position);
+				transform = glm::rotate(transform, instance.yaw,
+					glm::vec3(0.0f, 1.0f, 0.0f));
+				transform = glm::scale(transform, glm::vec3(instance.scale));
+				models[instance.modelIndex].renderDepth(lightSpaceMatrix,
+					transform, depthMvpMatrixID);
+			}
+		}
+		glBindVertexArray(0);
 	}
 
 	void cleanup() {
@@ -1039,6 +1073,26 @@ struct GroundPlane {
 		glBindTexture(GL_TEXTURE_2D, displacementTextureID);
 		glActiveTexture(GL_TEXTURE4);
 		glBindTexture(GL_TEXTURE_2D, skyboxTextureID);
+		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBufferID);
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
+		glBindVertexArray(0);
+	}
+
+	void renderDepth(const glm::mat4& lightSpaceMatrix,
+		const glm::vec3& camera, GLuint depthProgramID,
+		GLint depthMvpMatrixID) const {
+		glm::mat4 modelMatrix(1.0f);
+		modelMatrix = glm::translate(modelMatrix,
+			glm::vec3(camera.x, -10.0f, camera.z));
+		modelMatrix = glm::scale(modelMatrix, glm::vec3(radius, 1.0f, radius));
+		const glm::mat4 mvp = lightSpaceMatrix * modelMatrix;
+
+		glUseProgram(depthProgramID);
+		glUniformMatrix4fv(depthMvpMatrixID, 1, GL_FALSE, &mvp[0][0]);
+		glBindVertexArray(vertexArrayID);
+		glEnableVertexAttribArray(0);
+		glBindBuffer(GL_ARRAY_BUFFER, vertexBufferID);
+		glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, nullptr);
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBufferID);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
 		glBindVertexArray(0);
@@ -1219,6 +1273,10 @@ int main(void)
 		return -1;
 	}
 	initializeAnisotropicFiltering();
+	int framebufferWidth = 0;
+	int framebufferHeight = 0;
+	glfwGetFramebufferSize(window, &framebufferWidth, &framebufferHeight);
+	glViewport(0, 0, framebufferWidth, framebufferHeight);
 
 	// Background
 	glClearColor(0.2f, 0.2f, 0.25f, 0.0f);
@@ -1249,8 +1307,19 @@ int main(void)
 		return -1;
 	}
 
+	ShadowMap shadowMap;
+	if (!shadowMap.initialize()) {
+		vegetation.cleanup();
+		ground.cleanup();
+		skybox.cleanup();
+		glfwTerminate();
+		return -1;
+	}
+
 	glm::mat4 projectionMatrix = glm::perspective(
-		glm::radians(45.0f), 1024.0f / 768.0f, 0.1f, 50000.0f);
+		glm::radians(45.0f),
+		static_cast<float>(framebufferWidth) / framebufferHeight,
+		0.1f, 50000.0f);
 	double previousTime = glfwGetTime();
 	double fpsElapsed = 0.0;
 	unsigned long frames = 0;
@@ -1277,6 +1346,17 @@ int main(void)
 		const glm::mat4 viewProjection = projectionMatrix * viewMatrix;
 		vegetation.update(cameraPosition);
 
+		const glm::vec3 lightPosition = shadowMap.lightPosition(cameraPosition);
+		const glm::mat4 lightSpaceMatrix =
+			shadowMap.lightSpaceMatrix(cameraPosition);
+		shadowMap.begin();
+		ground.renderDepth(lightSpaceMatrix, cameraPosition,
+			shadowMap.depthProgramID, shadowMap.depthMvpMatrixID);
+		vegetation.renderDepth(lightSpaceMatrix, cameraPosition,
+			shadowMap.depthProgramID, shadowMap.depthMvpMatrixID);
+		shadowMap.end(framebufferWidth, framebufferHeight);
+
+
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		skybox.position = cameraPosition;
 		glDepthMask(GL_FALSE);
@@ -1302,6 +1382,7 @@ int main(void)
 		glfwPollEvents();
 	}
 
+	shadowMap.cleanup();
 	vegetation.cleanup();
 	ground.cleanup();
 	skybox.cleanup();
