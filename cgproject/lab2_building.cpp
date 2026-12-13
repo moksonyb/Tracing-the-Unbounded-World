@@ -73,31 +73,6 @@ static std::string assetPath(const char *relative_path) {
 	return std::string(CGPROJECT_ASSET_DIR) + "/" + relative_path;
 }
 
-static GLuint LoadTextureTileBox(const char *texture_file_path) {
-	stbi_set_flip_vertically_on_load(false);
-    int w, h, channels;
-    uint8_t* img = stbi_load(texture_file_path, &w, &h, &channels, 3);
-    GLuint texture;
-    glGenTextures(1, &texture);  
-    glBindTexture(GL_TEXTURE_2D, texture);  
-
-    // To tile textures on a box, we set wrapping to repeat
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);	
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-    if (img) {
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, w, h, 0, GL_RGB, GL_UNSIGNED_BYTE, img);
-        glGenerateMipmap(GL_TEXTURE_2D);
-    } else {
-        std::cout << "Failed to load texture " << texture_file_path << std::endl;
-    }
-    stbi_image_free(img);
-
-    return texture;
-}
-
 static GLuint LoadTextureSkybox(const char *texture_file_path) {
 	stbi_set_flip_vertically_on_load(true);
 	int w, h, channels;
@@ -233,11 +208,11 @@ static GLuint LoadTextureDiffuse(const char *texture_file_path) {
 	return texture;
 }
 
-struct Building {
+struct Skybox {
 	glm::vec3 position;		// Position of the box 
 	glm::vec3 scale;		// Size of the box in each axis
 	
-	GLfloat vertex_buffer_data[72] = {	// Vertex definition for a canonical box
+	GLfloat vertex_buffer_data[72] = {	// Vertex definition for a cube
 		// Front face
 		-1.0f, -1.0f, 1.0f, 
 		1.0f, -1.0f, 1.0f, 
@@ -313,7 +288,7 @@ struct Building {
 		1.0f, 0.0f, 1.0f,  
 	};
 
-	GLuint index_buffer_data[36] = {		// 12 triangle faces of a box
+	GLuint index_buffer_data[36] = {		// 12 triangle faces of the skybox cube
 		0, 1, 2, 	
 		0, 2, 3, 
 		
@@ -333,45 +308,6 @@ struct Building {
 		20, 22, 23, 
 	};
 
-    //Define UV buffer data
-    GLfloat uv_buffer_data[48] = { 
-        // Front 
-        0.0f, 1.0f, 
-        1.0f, 1.0f, 
-        1.0f, 0.0f,  
-        0.0f, 0.0f, 
- 
-        // Back 
-        0.0f, 1.0f, 
-        1.0f, 1.0f, 
-		1.0f, 0.0f,  
-        0.0f, 0.0f, 
- 
-        // Left 
-        0.0f, 1.0f, 
-        1.0f, 1.0f, 
-        1.0f, 0.0f,  
-        0.0f, 0.0f, 
- 
-        // Right 
-        0.0f, 1.0f, 
-        1.0f, 1.0f, 
-        1.0f, 0.0f,  
-        0.0f, 0.0f, 
- 
-        // Top - we do not want texture the top 
-        0.0f, 0.0f, 
-        0.0f, 0.0f, 
-        0.0f, 0.0f, 
-        0.0f, 0.0f, 
- 
-        // Bottom - we do not want texture the bottom 
-        0.0f, 0.0f, 
-        0.0f, 0.0f, 
-        0.0f, 0.0f, 
-        0.0f, 0.0f, 
-    };
-
 	GLfloat skybox_uv_buffer_data[48] = {};
     
 	// OpenGL buffers
@@ -386,8 +322,6 @@ struct Building {
 	GLuint mvpMatrixID;
 	GLuint textureSamplerID;
 	GLuint programID;
-	bool skybox = false;
-
 	void setSkyboxFaceUV(int face, int column, int row) {
 		const float texelU = 0.5f / 1024.0f;
 		const float texelV = 0.5f / 768.0f;
@@ -411,8 +345,6 @@ struct Building {
 	void initializeSkybox(const char *texture_file_path) {
 		position = glm::vec3(0.0f);
 		scale = glm::vec3(400.0f);
-		skybox = true;
-
 		for (int i = 0; i < 72; ++i) color_buffer_data[i] = 1.0f;
 
 		// Atlas: +Y / (+X, +Z, -X, -Z) / -Y.
@@ -438,73 +370,12 @@ struct Building {
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBufferID);
 		glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(index_buffer_data), index_buffer_data, GL_STATIC_DRAW);
 
-		const std::string vertexShader = assetPath("shader/box.vert");
-		const std::string fragmentShader = assetPath("shader/box.frag");
+		const std::string vertexShader = assetPath("shader/skybox.vert");
+		const std::string fragmentShader = assetPath("shader/skybox.frag");
 		programID = LoadShadersFromFile(vertexShader.c_str(), fragmentShader.c_str());
 		mvpMatrixID = glGetUniformLocation(programID, "MVP");
 		textureID = LoadTextureSkybox(texture_file_path);
 		textureSamplerID = glGetUniformLocation(programID, "textureSampler");
-	}
-
-	void initialize(glm::vec3 position, glm::vec3 scale, const char *texture_file_path) {
-		// Define scale of the building geometry
-		this->position = position;
-		this->scale = scale;
-
-
-		//TEMP
-		for (int i = 0; i < 72; ++i) color_buffer_data[i] = 1.0f;
-
-		// Scale UVs according to each building's dimensions.
-		for (int vertex = 0; vertex < 16; ++vertex) {
-			int face = vertex / 4;
-			float horizontal_scale = (face == 2 || face == 3) ? scale.z : scale.x;
-			uv_buffer_data[2 * vertex] *= horizontal_scale / 16.0f;
-			uv_buffer_data[2 * vertex + 1] *= scale.y / horizontal_scale;
-		}
-
-		// Create a vertex array object
-		glGenVertexArrays(1, &vertexArrayID);
-		glBindVertexArray(vertexArrayID);
-
-		// Create a vertex buffer object to store the vertex data		
-		glGenBuffers(1, &vertexBufferID);
-		glBindBuffer(GL_ARRAY_BUFFER, vertexBufferID);
-		glBufferData(GL_ARRAY_BUFFER, sizeof(vertex_buffer_data), vertex_buffer_data, GL_STATIC_DRAW);
-
-		// Create a vertex buffer object to store the color data
-        // TODO: 
-		glGenBuffers(1, &colorBufferID);
-		glBindBuffer(GL_ARRAY_BUFFER, colorBufferID);
-		glBufferData(GL_ARRAY_BUFFER, sizeof(color_buffer_data), color_buffer_data, GL_STATIC_DRAW);
-
-		// Create a vertex buffer object to store the UV data 
-        glGenBuffers(1, &uvBufferID); 
-        glBindBuffer(GL_ARRAY_BUFFER, uvBufferID); 
-        glBufferData(GL_ARRAY_BUFFER, sizeof(uv_buffer_data), uv_buffer_data, GL_STATIC_DRAW); 
-
-		// Create an index buffer object to store the index data that defines triangle faces
-		glGenBuffers(1, &indexBufferID);
-		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBufferID);
-		glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(index_buffer_data), index_buffer_data, GL_STATIC_DRAW);
-
-		// Create and compile our GLSL program from the shaders
-		const std::string vertexShader = assetPath("shader/box.vert");
-		const std::string fragmentShader = assetPath("shader/box.frag");
-		programID = LoadShadersFromFile(vertexShader.c_str(), fragmentShader.c_str());
-		if (programID == 0)
-		{
-			std::cerr << "Failed to load shaders." << std::endl;
-		}
-
-		// Get a handle for our "MVP" uniform
-		mvpMatrixID = glGetUniformLocation(programID, "MVP");
-
-        // Load a texture 
-		textureID = LoadTextureTileBox(texture_file_path); 
-
-        // Get a handle for our "textureSampler" uniform 
-		textureSamplerID  = glGetUniformLocation(programID,"textureSampler"); 
 	}
 
 	void render(glm::mat4 cameraMatrix) {
@@ -525,7 +396,6 @@ struct Building {
 		// -----------------------
 		glm::mat4 modelMatrix = glm::mat4(1.0f);
 		modelMatrix = glm::translate(modelMatrix, position);
-        // Scale the box along each axis to make it look like a building
         modelMatrix = glm::scale(modelMatrix, scale);
         // -----------------------
 
@@ -543,7 +413,6 @@ struct Building {
         glBindTexture(GL_TEXTURE_2D, textureID);
 		glUniform1i(textureSamplerID, 0); 
 
-		// Draw the box
 		glDrawElements(
 			GL_TRIANGLES,      // mode
 			36,    			   // number of indices
@@ -567,6 +436,35 @@ struct Building {
 		glDeleteProgram(programID);
 	}
 };
+
+static uint32_t hashGrid(int x, int z, uint32_t salt) {
+	uint32_t value = static_cast<uint32_t>(x) * 0x8da6b343u ^
+		static_cast<uint32_t>(z) * 0xd8163841u ^ salt;
+	value ^= value >> 16;
+	value *= 0x7feb352du;
+	value ^= value >> 15;
+	value *= 0x846ca68bu;
+	return value ^ (value >> 16);
+}
+
+static float randomGrid(int x, int z, uint32_t salt) {
+	return static_cast<float>(hashGrid(x, z, salt) >> 8) / 16777216.0f;
+}
+
+static float valueNoise(float x, float z, uint32_t salt) {
+	const int x0 = static_cast<int>(std::floor(x));
+	const int z0 = static_cast<int>(std::floor(z));
+	const float tx = x - x0;
+	const float tz = z - z0;
+	const float sx = tx * tx * (3.0f - 2.0f * tx);
+	const float sz = tz * tz * (3.0f - 2.0f * tz);
+	const auto sample = [salt](int sampleX, int sampleZ) {
+		return randomGrid(sampleX, sampleZ, salt) * 2.0f - 1.0f;
+	};
+	const float lower = glm::mix(sample(x0, z0), sample(x0 + 1, z0), sx);
+	const float upper = glm::mix(sample(x0, z0 + 1), sample(x0 + 1, z0 + 1), sx);
+	return glm::mix(lower, upper, sz);
+}
 
 struct GLTFModel {
 	struct Primitive {
@@ -832,35 +730,6 @@ struct GLTFModel {
 	}
 };
 
-static uint32_t hashGrid(int x, int z, uint32_t salt) {
-	uint32_t value = static_cast<uint32_t>(x) * 0x8da6b343u ^
-		static_cast<uint32_t>(z) * 0xd8163841u ^ salt;
-	value ^= value >> 16;
-	value *= 0x7feb352du;
-	value ^= value >> 15;
-	value *= 0x846ca68bu;
-	return value ^ (value >> 16);
-}
-
-static float randomGrid(int x, int z, uint32_t salt) {
-	return static_cast<float>(hashGrid(x, z, salt) >> 8) / 16777216.0f;
-}
-
-static float valueNoise(float x, float z, uint32_t salt) {
-	const int x0 = static_cast<int>(std::floor(x));
-	const int z0 = static_cast<int>(std::floor(z));
-	const float tx = x - x0;
-	const float tz = z - z0;
-	const float sx = tx * tx * (3.0f - 2.0f * tx);
-	const float sz = tz * tz * (3.0f - 2.0f * tz);
-	const auto sample = [salt](int sampleX, int sampleZ) {
-		return randomGrid(sampleX, sampleZ, salt) * 2.0f - 1.0f;
-	};
-	const float lower = glm::mix(sample(x0, z0), sample(x0 + 1, z0), sx);
-	const float upper = glm::mix(sample(x0, z0 + 1), sample(x0 + 1, z0 + 1), sx);
-	return glm::mix(lower, upper, sz);
-}
-
 struct VegetationWorld {
 	struct Instance {
 		size_t modelIndex;
@@ -1125,10 +994,10 @@ struct GroundPlane {
 		const float nearV = (camera.z - radius) / textureTileSize;
 		const float farV = (camera.z + radius) / textureTileSize;
 		const GLfloat uvs[] = {
-			left, nearV,
-			right, nearV,
+			left, farV,
 			right, farV,
-			left, farV
+			right, nearV,
+			left, nearV
 		};
 		glBindBuffer(GL_ARRAY_BUFFER, uvBufferID);
 		glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(uvs), uvs);
@@ -1243,7 +1112,7 @@ int main(void)
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_CULL_FACE);
 
-	Building skybox;
+	Skybox skybox;
 	const std::string skyTexture = assetPath("texture/desert.png");
 	skybox.initializeSkybox(skyTexture.c_str());
 
@@ -1258,7 +1127,6 @@ int main(void)
 		glfwTerminate();
 		return -1;
 	}
-
 	VegetationWorld vegetation;
 	if (!vegetation.initialize()) {
 		ground.cleanup();
