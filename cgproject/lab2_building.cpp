@@ -1158,13 +1158,15 @@ static const glm::vec3 sceneLightIntensity(3000000.0f);
 
 struct ShadowMap {
 	static const int resolution = 4096;
-	static constexpr float halfExtent = 1300.0f;
+	static constexpr float nearHalfExtent = 130.0f;
+	static constexpr float farHalfExtent = 1300.0f;
 	GLuint framebufferID = 0;
-	GLuint depthTextureID = 0;
+	GLuint nearDepthTextureID = 0;
+	GLuint farDepthTextureID = 0;
 	GLuint depthProgramID = 0;
 	GLint depthMvpMatrixID = -1;
 
-	glm::vec3 snappedTarget(const glm::vec3& camera) const {
+	glm::vec3 snappedTarget(const glm::vec3& camera, float halfExtent) const {
 		const glm::vec3 target(camera.x, -10.0f, camera.z);
 		const glm::vec3 lightPosition =
 			target + glm::normalize(sceneLightDirection) * 1500.0f;
@@ -1189,8 +1191,9 @@ struct ShadowMap {
 			glm::normalize(sceneLightDirection) * 1500.0f;
 	}
 
-	glm::mat4 lightSpaceMatrix(const glm::vec3& camera) const {
-		const glm::vec3 target = snappedTarget(camera);
+	glm::mat4 lightSpaceMatrix(
+		const glm::vec3& camera, float halfExtent) const {
+		const glm::vec3 target = snappedTarget(camera, halfExtent);
 		const glm::mat4 lightView = glm::lookAt(
 			target + glm::normalize(sceneLightDirection) * 1500.0f,
 			target, worldUp);
@@ -1200,22 +1203,27 @@ struct ShadowMap {
 	}
 
 	bool initialize() {
-		glGenTextures(1, &depthTextureID);
-		glBindTexture(GL_TEXTURE_2D, depthTextureID);
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24,
-			resolution, resolution, 0, GL_DEPTH_COMPONENT,
-			GL_UNSIGNED_INT, nullptr);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
-		const GLfloat borderColor[] = { 1.0f, 1.0f, 1.0f, 1.0f };
-		glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColor);
+		GLuint* textureIDs[] = {
+			&nearDepthTextureID, &farDepthTextureID
+		};
+		for (GLuint* textureID : textureIDs) {
+			glGenTextures(1, textureID);
+			glBindTexture(GL_TEXTURE_2D, *textureID);
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24,
+				resolution, resolution, 0, GL_DEPTH_COMPONENT,
+				GL_UNSIGNED_INT, nullptr);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+			const GLfloat borderColor[] = { 1.0f, 1.0f, 1.0f, 1.0f };
+			glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColor);
+		}
 
 		glGenFramebuffers(1, &framebufferID);
 		glBindFramebuffer(GL_FRAMEBUFFER, framebufferID);
 		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
-			GL_TEXTURE_2D, depthTextureID, 0);
+			GL_TEXTURE_2D, nearDepthTextureID, 0);
 		glDrawBuffer(GL_NONE);
 		glReadBuffer(GL_NONE);
 		const bool framebufferComplete =
@@ -1240,8 +1248,10 @@ struct ShadowMap {
 		return true;
 	}
 
-	void begin() const {
+	void begin(GLuint depthTextureID) const {
 		glBindFramebuffer(GL_FRAMEBUFFER, framebufferID);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
+			GL_TEXTURE_2D, depthTextureID, 0);
 		glViewport(0, 0, resolution, resolution);
 		glClear(GL_DEPTH_BUFFER_BIT);
 		glEnable(GL_POLYGON_OFFSET_FILL);
@@ -1257,15 +1267,19 @@ struct ShadowMap {
 	void cleanup() {
 		if (framebufferID != 0)
 			glDeleteFramebuffers(1, &framebufferID);
-		if (depthTextureID != 0)
-			glDeleteTextures(1, &depthTextureID);
+		const GLuint depthTextures[] = {
+			nearDepthTextureID, farDepthTextureID
+		};
+		glDeleteTextures(2, depthTextures);
 		if (depthProgramID != 0)
 			glDeleteProgram(depthProgramID);
 		framebufferID = 0;
-		depthTextureID = 0;
+		nearDepthTextureID = 0;
+		farDepthTextureID = 0;
 		depthProgramID = 0;
 	}
 };
+
 
 static void updateCameraFront() {
 	const float yaw = glm::radians(cameraYaw);
