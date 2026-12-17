@@ -242,3 +242,102 @@ struct MyBot {
 		return animationObjects;
 	}
 
+	void updateAnimation(
+		const tinygltf::Model &model, 
+		const tinygltf::Animation &anim, 
+		const AnimationObject &animationObject, 
+		float time,
+		std::vector<glm::mat4> &nodeTransforms) 
+	{
+		std::vector<glm::vec3> translations(model.nodes.size());
+		std::vector<glm::quat> rotations(model.nodes.size());
+		std::vector<glm::vec3> scales(model.nodes.size(), glm::vec3(1.0f));
+		std::vector<bool> animated(model.nodes.size(), false);
+
+		for (size_t i = 0; i < model.nodes.size(); ++i) {
+			const tinygltf::Node &node = model.nodes[i];
+			if (node.translation.size() == 3)
+				translations[i] = glm::vec3(node.translation[0], node.translation[1], node.translation[2]);
+			if (node.rotation.size() == 4)
+				rotations[i] = glm::normalize(glm::quat(node.rotation[3], node.rotation[0],
+					node.rotation[1], node.rotation[2]));
+			if (node.scale.size() == 3)
+				scales[i] = glm::vec3(node.scale[0], node.scale[1], node.scale[2]);
+		}
+
+		for (const auto &channel : anim.channels) {
+			int targetNodeIndex = channel.target_node;
+			const auto &sampler = anim.samplers[channel.sampler];
+			const std::vector<float> &times = animationObject.samplers[channel.sampler].input;
+			float animationTime = fmod(time, times.back());
+			int keyframeIndex = findKeyframeIndex(times, animationTime);
+			int nextKeyframeIndex = (keyframeIndex + 1 < (int)times.size()) ? keyframeIndex + 1 : keyframeIndex;
+
+			const tinygltf::Accessor &outputAccessor = model.accessors[sampler.output];
+			const tinygltf::BufferView &outputBufferView = model.bufferViews[outputAccessor.bufferView];
+			const tinygltf::Buffer &outputBuffer = model.buffers[outputBufferView.buffer];
+			const unsigned char *outputPtr = &outputBuffer.data[outputBufferView.byteOffset + outputAccessor.byteOffset];
+			float amount = times[nextKeyframeIndex] == times[keyframeIndex] ? 0.0f :
+				(animationTime - times[keyframeIndex]) / (times[nextKeyframeIndex] - times[keyframeIndex]);
+
+			if (channel.target_path == "translation") {
+				glm::vec3 translation0, translation1;
+				memcpy(&translation0, outputPtr + keyframeIndex * 3 * sizeof(float), 3 * sizeof(float));
+				memcpy(&translation1, outputPtr + nextKeyframeIndex * 3 * sizeof(float), 3 * sizeof(float));
+				translations[targetNodeIndex] = glm::mix(translation0, translation1, amount);
+			} else if (channel.target_path == "rotation") {
+				glm::quat rotation0, rotation1;
+				memcpy(&rotation0, outputPtr + keyframeIndex * 4 * sizeof(float), 4 * sizeof(float));
+				memcpy(&rotation1, outputPtr + nextKeyframeIndex * 4 * sizeof(float), 4 * sizeof(float));
+				rotations[targetNodeIndex] = glm::normalize(glm::slerp(
+					glm::normalize(glm::quat(rotation0.w, rotation0.x, rotation0.y, rotation0.z)),
+					glm::normalize(glm::quat(rotation1.w, rotation1.x, rotation1.y, rotation1.z)), amount));
+			} else if (channel.target_path == "scale") {
+				glm::vec3 scale0, scale1;
+				memcpy(&scale0, outputPtr + keyframeIndex * 3 * sizeof(float), 3 * sizeof(float));
+				memcpy(&scale1, outputPtr + nextKeyframeIndex * 3 * sizeof(float), 3 * sizeof(float));
+				scales[targetNodeIndex] = glm::mix(scale0, scale1, amount);
+			}
+			animated[targetNodeIndex] = true;
+		}
+
+		for (size_t i = 0; i < model.nodes.size(); ++i) {
+			if (!animated[i]) continue;
+			glm::mat4 transform = glm::translate(glm::mat4(1.0f), translations[i]);
+			transform *= glm::mat4_cast(rotations[i]);
+			transform = glm::scale(transform, scales[i]);
+			nodeTransforms[i] = transform;
+		}
+	}
+
+	void updateSkinning(const std::vector<glm::mat4> &nodeTransforms) {
+		for (size_t skinIndex = 0; skinIndex < skinObjects.size(); ++skinIndex) {
+			SkinObject &skinObject = skinObjects[skinIndex];
+			const tinygltf::Skin &skin = model.skins[skinIndex];
+			std::vector<glm::mat4> globalTransforms(model.nodes.size());
+			int rootNodeIndex = skin.skeleton >= 0 ? skin.skeleton : skin.joints[0];
+			computeGlobalNodeTransform(model, nodeTransforms, rootNodeIndex,
+				glm::mat4(1.0f), globalTransforms);
+
+			for (size_t j = 0; j < skin.joints.size(); ++j) {
+				int jointNodeIndex = skin.joints[j];
+				skinObject.globalJointTransforms[j] = globalTransforms[jointNodeIndex];
+				skinObject.jointMatrices[j] =
+					globalTransforms[jointNodeIndex] * skinObject.inverseBindMatrices[j];
+			}
+		}
+	}
+
+	void update(float time) {
+		if (model.animations.empty() || animationObjects.empty())
+			return;
+
+		std::vector<glm::mat4> nodeTransforms(model.nodes.size());
+		for (size_t i = 0; i < model.nodes.size(); ++i)
+			nodeTransforms[i] = getNodeTransform(model.nodes[i]);
+
+		updateAnimation(model, model.animations[0], animationObjects[0],
+			time, nodeTransforms);
+		updateSkinning(nodeTransforms);
+	}
+
