@@ -1,5 +1,5 @@
-#ifndef CGPROJECT_MY_BOT_H
-#define CGPROJECT_MY_BOT_H
+#ifndef CGPROJECT_ANIMATED_CHARACTER_H
+#define CGPROJECT_ANIMATED_CHARACTER_H
 
 #include <glad/gl.h>
 #include <glm/glm.hpp>
@@ -22,7 +22,7 @@
 #define BUFFER_OFFSET(i) ((char *)NULL + (i))
 #endif
 
-struct MyBot {
+struct AnimatedCharacter {
 	// Shader variable IDs
 	GLuint mvpMatrixID;
 	GLuint modelMatrixID;
@@ -107,6 +107,19 @@ struct MyBot {
 		for (int childIndex : model.nodes[nodeIndex].children)
 			computeGlobalNodeTransform(model, localTransforms, childIndex,
 				globalTransforms[nodeIndex], globalTransforms);
+	}
+
+	void computeSceneGlobalNodeTransforms(const tinygltf::Model& model,
+		const std::vector<glm::mat4>& localTransforms,
+		std::vector<glm::mat4>& globalTransforms) {
+		if (model.defaultScene < 0 ||
+			model.defaultScene >= static_cast<int>(model.scenes.size()))
+			return;
+
+		for (int rootNode : model.scenes[model.defaultScene].nodes) {
+			computeGlobalNodeTransform(model, localTransforms, rootNode,
+				glm::mat4(1.0f), globalTransforms);
+		}
 	}
 
 	std::vector<SkinObject> prepareSkinning(const tinygltf::Model &model) {
