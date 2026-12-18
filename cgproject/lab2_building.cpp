@@ -13,6 +13,7 @@
 #define TINYGLTF_NO_STB_IMAGE_WRITE
 #define TINYGLTF_IMPLEMENTATION
 #include <tiny_gltf.h>
+#include "my_bot.h"
 #include <OpenEXR/ImfArray.h>
 #include <OpenEXR/ImfRgbaFile.h>
 
@@ -1389,12 +1390,27 @@ int main(void)
 		glfwTerminate();
 		return -1;
 	}
+	MyBot bot;
+	if (!bot.initialize()) {
+		shadowMap.cleanup();
+		vegetation.cleanup();
+		ground.cleanup();
+		skybox.cleanup();
+		glfwTerminate();
+		return -1;
+	}
+
+	glm::mat4 characterTransform(1.0f);
+	characterTransform = glm::translate(characterTransform,
+		glm::vec3(28.0f, 0.5f, -45.0f));
+	characterTransform = glm::scale(characterTransform, glm::vec3(0.1f));
 
 	glm::mat4 projectionMatrix = glm::perspective(
 		glm::radians(45.0f),
 		static_cast<float>(framebufferWidth) / framebufferHeight,
 		0.1f, 50000.0f);
 	double previousTime = glfwGetTime();
+	double characterAnimationTime = 0.0;
 	double fpsElapsed = 0.0;
 	unsigned long frames = 0;
 
@@ -1402,6 +1418,8 @@ int main(void)
 		const double currentTime = glfwGetTime();
 		const float deltaTime = static_cast<float>(currentTime - previousTime);
 		previousTime = currentTime;
+		characterAnimationTime += deltaTime * 2.0;
+		bot.update(static_cast<float>(characterAnimationTime));
 
 		glm::vec3 forward(cameraFront.x, 0.0f, cameraFront.z);
 		if (glm::length(forward) > 0.0f)
@@ -1453,6 +1471,8 @@ int main(void)
 		vegetation.render(viewProjection, cameraPosition, nearLightSpaceMatrix,
 			farLightSpaceMatrix, shadowMap.nearDepthTextureID,
 			shadowMap.farDepthTextureID, lightPosition, sceneLightIntensity);
+		bot.render(viewProjection, characterTransform, lightPosition,
+			sceneLightIntensity);
 
 		++frames;
 		fpsElapsed += deltaTime;
@@ -1470,6 +1490,7 @@ int main(void)
 	}
 
 	shadowMap.cleanup();
+	bot.cleanup();
 	vegetation.cleanup();
 	ground.cleanup();
 	skybox.cleanup();
