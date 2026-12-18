@@ -1465,11 +1465,13 @@ int main(void)
 			shadowMap.depthProgramID, shadowMap.depthMvpMatrixID);
 		vegetation.renderDepth(nearLightSpaceMatrix, cameraPosition,
 			shadowMap.depthProgramID, shadowMap.depthMvpMatrixID);
+		character.renderDepth(nearLightSpaceMatrix, characterTransform);
 		shadowMap.begin(shadowMap.farDepthTextureID);
 		ground.renderDepth(farLightSpaceMatrix, cameraPosition,
 			shadowMap.depthProgramID, shadowMap.depthMvpMatrixID);
 		vegetation.renderDepth(farLightSpaceMatrix, cameraPosition,
 			shadowMap.depthProgramID, shadowMap.depthMvpMatrixID);
+		character.renderDepth(farLightSpaceMatrix, characterTransform);
 		shadowMap.end(framebufferWidth, framebufferHeight);
 
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
