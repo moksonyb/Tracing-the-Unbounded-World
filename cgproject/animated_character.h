@@ -32,6 +32,9 @@ struct AnimatedCharacter {
 	GLuint mvpMatrixID;
 	GLuint modelMatrixID;
 	GLuint jointMatricesID;
+	GLuint depthProgramID = 0;
+	GLint depthMvpMatrixID = -1;
+	GLint depthJointMatricesID = -1;
 	GLuint lightPositionID;
 	GLuint lightIntensityID;
 	GLuint baseColorTextureID = 0;
@@ -601,6 +604,22 @@ struct AnimatedCharacter {
 		// Prepare buffers for rendering 
 		primitiveObjects = bindModel(model);
 
+		const std::string depthVertexShader =
+			assetDir + "/shader/character_depth.vert";
+		const std::string depthFragmentShader =
+			assetDir + "/shader/shadow_depth.frag";
+		depthProgramID = LoadShadersFromFile(
+			depthVertexShader.c_str(), depthFragmentShader.c_str());
+		if (depthProgramID == 0) {
+			std::cerr << "Failed to load character shadow shaders."
+				<< std::endl;
+			return false;
+		}
+		depthMvpMatrixID = glGetUniformLocation(depthProgramID, "MVP");
+		depthJointMatricesID =
+			glGetUniformLocation(depthProgramID, "jointMatrices");
+
+
 		// Create and compile our GLSL program from the shaders
 		programID = LoadShadersFromFile(
 			(assetDir + "/shader/bot.vert").c_str(),
@@ -777,6 +796,19 @@ struct AnimatedCharacter {
 		}
 	}
 
+	void renderDepth(const glm::mat4& lightSpaceMatrix,
+		const glm::mat4& modelMatrix) {
+		glUseProgram(depthProgramID);
+		const glm::mat4 mvp = lightSpaceMatrix * modelMatrix;
+		glUniformMatrix4fv(depthMvpMatrixID, 1, GL_FALSE, &mvp[0][0]);
+		if (!skinObjects.empty()) {
+			glUniformMatrix4fv(depthJointMatricesID,
+				skinObjects[0].jointMatrices.size(), GL_FALSE,
+				glm::value_ptr(skinObjects[0].jointMatrices[0]));
+		}
+		drawModel(primitiveObjects, model);
+	}
+
 	void render(const glm::mat4& cameraMatrix, const glm::mat4& modelMatrix,
 		const glm::vec3& lightPosition, const glm::vec3& lightIntensity) {
 		glUseProgram(programID);
@@ -807,11 +839,14 @@ struct AnimatedCharacter {
 	}
 
 	void cleanup() {
+		if (depthProgramID != 0)
+			glDeleteProgram(depthProgramID);
 		if (baseColorTextureID != 0)
 			glDeleteTextures(1, &baseColorTextureID);
 		if (programID != 0)
 			glDeleteProgram(programID);
 		baseColorTextureID = 0;
+		depthProgramID = 0;
 		programID = 0;
 	}
 }; 
