@@ -1487,8 +1487,10 @@ int main(void)
 		vegetation.render(viewProjection, cameraPosition, nearLightSpaceMatrix,
 			farLightSpaceMatrix, shadowMap.nearDepthTextureID,
 			shadowMap.farDepthTextureID, lightPosition, sceneLightIntensity);
-		character.render(viewProjection, characterTransform, lightPosition,
-			sceneLightIntensity);
+		character.render(viewProjection, characterTransform,
+			nearLightSpaceMatrix, farLightSpaceMatrix, cameraPosition,
+			shadowMap.nearDepthTextureID, shadowMap.farDepthTextureID,
+			lightPosition, sceneLightIntensity);
 
 		++frames;
 		fpsElapsed += deltaTime;

@@ -41,7 +41,13 @@ struct AnimatedCharacter {
 	GLint baseColorTextureLocationID = -1;
 	GLint hasBaseColorTextureID = -1;
 	GLint baseColorFactorID = -1;
-	GLuint programID;
+	GLint nearLightSpaceMatrixID = -1;
+	GLint farLightSpaceMatrixID = -1;
+	GLint nearShadowMapID = -1;
+	GLint farShadowMapID = -1;
+	GLint cameraPositionID = -1;
+	GLint hasShadowMapsID = -1;
+	GLuint programID = 0;
 	glm::vec4 baseColorFactor = glm::vec4(1.0f);
 	size_t animationIndex = 0;
 
@@ -619,7 +625,6 @@ struct AnimatedCharacter {
 		depthJointMatricesID =
 			glGetUniformLocation(depthProgramID, "jointMatrices");
 
-
 		// Create and compile our GLSL program from the shaders
 		programID = LoadShadersFromFile(
 			(assetDir + "/shader/bot.vert").c_str(),
@@ -642,8 +647,19 @@ struct AnimatedCharacter {
 			glGetUniformLocation(programID, "hasBaseColorTexture");
 		baseColorFactorID =
 			glGetUniformLocation(programID, "baseColorFactor");
+		nearLightSpaceMatrixID =
+			glGetUniformLocation(programID, "nearLightSpaceMatrix");
+		farLightSpaceMatrixID =
+			glGetUniformLocation(programID, "farLightSpaceMatrix");
+		nearShadowMapID = glGetUniformLocation(programID, "nearShadowMap");
+		farShadowMapID = glGetUniformLocation(programID, "farShadowMap");
+		cameraPositionID = glGetUniformLocation(programID, "cameraPosition");
+		hasShadowMapsID = glGetUniformLocation(programID, "hasShadowMaps");
 		glUseProgram(programID);
 		glUniform1i(baseColorTextureLocationID, 0);
+		glUniform1i(nearShadowMapID, 5);
+		glUniform1i(farShadowMapID, 6);
+		glUniform1i(hasShadowMapsID, 1);
 		return true;
 	}
 
@@ -810,6 +826,10 @@ struct AnimatedCharacter {
 	}
 
 	void render(const glm::mat4& cameraMatrix, const glm::mat4& modelMatrix,
+		const glm::mat4& nearLightSpaceMatrix,
+		const glm::mat4& farLightSpaceMatrix,
+		const glm::vec3& cameraPosition,
+		GLuint nearShadowTextureID, GLuint farShadowTextureID,
 		const glm::vec3& lightPosition, const glm::vec3& lightIntensity) {
 		glUseProgram(programID);
 		
@@ -817,12 +837,21 @@ struct AnimatedCharacter {
 		const glm::mat4 mvp = cameraMatrix * modelMatrix;
 		glUniformMatrix4fv(mvpMatrixID, 1, GL_FALSE, &mvp[0][0]);
 		glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, &modelMatrix[0][0]);
+		glUniformMatrix4fv(nearLightSpaceMatrixID, 1, GL_FALSE,
+			&nearLightSpaceMatrix[0][0]);
+		glUniformMatrix4fv(farLightSpaceMatrixID, 1, GL_FALSE,
+			&farLightSpaceMatrix[0][0]);
+		glUniform3fv(cameraPositionID, 1, &cameraPosition[0]);
 		glUniform4fv(baseColorFactorID, 1, &baseColorFactor[0]);
 		glUniform1i(hasBaseColorTextureID,
 			baseColorTextureID != 0 ? 1 : 0);
 		glUniform1i(baseColorTextureLocationID, 0);
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, baseColorTextureID);
+		glActiveTexture(GL_TEXTURE5);
+		glBindTexture(GL_TEXTURE_2D, nearShadowTextureID);
+		glActiveTexture(GL_TEXTURE6);
+		glBindTexture(GL_TEXTURE_2D, farShadowTextureID);
 
 		if (!skinObjects.empty()) {
 			glUniformMatrix4fv(jointMatricesID,
@@ -834,6 +863,7 @@ struct AnimatedCharacter {
 		glUniform3fv(lightPositionID, 1, &lightPosition[0]);
 		glUniform3fv(lightIntensityID, 1, &lightIntensity[0]);
 
+		glActiveTexture(GL_TEXTURE0);
 		// Draw the GLTF model
 		drawModel(primitiveObjects, model);
 	}

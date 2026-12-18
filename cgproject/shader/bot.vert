@@ -11,9 +11,13 @@ layout(location = 4) in vec4 vertexWeights;
 out vec3 worldPosition;
 out vec3 worldNormal;
 out vec2 textureUV;
+out vec4 nearLightSpacePosition;
+out vec4 farLightSpacePosition;
 
 uniform mat4 MVP;
 uniform mat4 Model;
+uniform mat4 nearLightSpaceMatrix;
+uniform mat4 farLightSpaceMatrix;
 uniform mat4 jointMatrices[52];
 
 void main() {
@@ -32,4 +36,6 @@ void main() {
     worldNormal = normalize(
         transpose(inverse(mat3(Model))) * skinnedNormal);
     textureUV = vertexUV;
+    nearLightSpacePosition = nearLightSpaceMatrix * world;
+    farLightSpacePosition = farLightSpaceMatrix * world;
 }
