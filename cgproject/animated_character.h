@@ -27,6 +27,7 @@
 
 struct AnimatedCharacter {
 	static const size_t maxJointCount = 52;
+
 	// Shader variable IDs
 	GLuint mvpMatrixID;
 	GLuint modelMatrixID;
@@ -462,12 +463,17 @@ struct AnimatedCharacter {
 		updateSkinning(nodeTransforms);
 	}
 
-	bool loadModel(tinygltf::Model &model, const char *filename) {
+	bool loadModel(tinygltf::Model& model, const char* filename) {
 		tinygltf::TinyGLTF loader;
 		std::string err;
 		std::string warn;
 
-		bool res = loader.LoadASCIIFromFile(&model, &err, &warn, filename);
+		const std::string path(filename);
+		const bool isBinary = path.size() >= 4 &&
+			path.compare(path.size() - 4, 4, ".glb") == 0;
+		const bool res = isBinary
+			? loader.LoadBinaryFromFile(&model, &err, &warn, filename)
+			: loader.LoadASCIIFromFile(&model, &err, &warn, filename);
 		if (!warn.empty()) {
 			std::cout << "WARN: " << warn << std::endl;
 		}
@@ -556,23 +562,44 @@ struct AnimatedCharacter {
 		return true;
 	}
 
-	bool initialize() {
+	bool initialize(const std::string& modelPath,
+		const std::string& animationName = "") {
 		const std::string assetDir = CGPROJECT_ASSET_DIR;
-		if (!loadModel(model, (assetDir + "/model/bot/bot.gltf").c_str())) {
+		if (!loadModel(model, modelPath.c_str())) {
 			return false;
 		}
 
-		// Prepare buffers for rendering 
+		animationIndex = model.animations.size();
+		if (!animationName.empty()) {
+			for (size_t i = 0; i < model.animations.size(); ++i) {
+				if (model.animations[i].name == animationName) {
+					animationIndex = i;
+					break;
+				}
+			}
+			if (animationIndex >= model.animations.size()) {
+				std::cerr << "Character animation not found: "
+					<< animationName << std::endl;
+				return false;
+			}
+		}
+
+		skinObjects = prepareSkinning(model);
+		if (!model.skins.empty() && skinObjects.size() != model.skins.size())
+			return false;
+		if (animationIndex < model.animations.size()) {
+			animationObject = prepareAnimation(model, animationIndex);
+			if (animationObject.samplers.empty()) {
+				std::cerr << "Character animation has no usable samplers."
+					<< std::endl;
+				return false;
+			}
+		}
 		if (!loadBaseColorTexture())
 			return false;
 
+		// Prepare buffers for rendering 
 		primitiveObjects = bindModel(model);
-
-		// Prepare joint matrices
-		skinObjects = prepareSkinning(model);
-
-		// Prepare animation data 
-		animationObjects = prepareAnimation(model);
 
 		// Create and compile our GLSL program from the shaders
 		programID = LoadShadersFromFile(
