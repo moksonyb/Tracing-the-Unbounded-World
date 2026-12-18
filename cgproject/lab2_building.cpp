@@ -28,6 +28,7 @@
 #include <exception>
 #include <cstring>
 #include <algorithm>
+#include <cmath>
 #define _USE_MATH_DEFINES
 #include <math.h>
 
@@ -1403,10 +1404,9 @@ int main(void)
 		return -1;
 	}
 
-	glm::mat4 characterTransform(1.0f);
-	characterTransform = glm::translate(characterTransform,
-		glm::vec3(0.0f, -10.0f, -45.0f));
-	characterTransform = glm::scale(characterTransform, glm::vec3(10.0f));
+	const float characterPathRadius = 100.0f;
+	const float characterPathAngularSpeed = 0.2f;
+	const glm::vec2 characterPathCenter(-characterPathRadius, -45.0f);
 
 	glm::mat4 projectionMatrix = glm::perspective(
 		glm::radians(45.0f),
@@ -1423,6 +1423,17 @@ int main(void)
 		previousTime = currentTime;
 		characterAnimationTime += deltaTime;
 		character.update(static_cast<float>(characterAnimationTime));
+		const float pathAngle = static_cast<float>(std::fmod(
+			characterAnimationTime * characterPathAngularSpeed,
+			6.28318530718));
+		glm::mat4 characterTransform(1.0f);
+		characterTransform = glm::translate(characterTransform, glm::vec3(
+			characterPathCenter.x + characterPathRadius * std::cos(pathAngle),
+			-10.0f,
+			characterPathCenter.y + characterPathRadius * std::sin(pathAngle)));
+		characterTransform = glm::rotate(characterTransform, -pathAngle,
+			glm::vec3(0.0f, 1.0f, 0.0f));
+		characterTransform = glm::scale(characterTransform, glm::vec3(10.0f));
 
 		glm::vec3 forward(cameraFront.x, 0.0f, cameraFront.z);
 		if (glm::length(forward) > 0.0f)
