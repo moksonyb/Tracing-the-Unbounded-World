@@ -33,7 +33,12 @@ struct AnimatedCharacter {
 	GLuint jointMatricesID;
 	GLuint lightPositionID;
 	GLuint lightIntensityID;
+	GLuint baseColorTextureID = 0;
+	GLint baseColorTextureLocationID = -1;
+	GLint hasBaseColorTextureID = -1;
+	GLint baseColorFactorID = -1;
 	GLuint programID;
+	glm::vec4 baseColorFactor = glm::vec4(1.0f);
 	size_t animationIndex = 0;
 
 	tinygltf::Model model;
@@ -63,8 +68,7 @@ struct AnimatedCharacter {
 		std::vector<float> input;
 		std::vector<glm::vec4> output;
 		std::string interpolation;
-	}
-;
+	};
 	struct ChannelObject {
 		int sampler;
 		std::string targetPath;
@@ -180,7 +184,6 @@ struct AnimatedCharacter {
 		}
 		return skinObjects;
 	}
-
 
 	int findKeyframeIndex(const std::vector<float>& times, float animationTime) 
 	{
@@ -355,7 +358,6 @@ struct AnimatedCharacter {
 		return animationObject;
 	}
 
-
 	void updateAnimation(
 		const tinygltf::Model &model, 
 		const tinygltf::Animation &anim, 
@@ -429,7 +431,6 @@ struct AnimatedCharacter {
 		}
 	}
 
-
 	void updateSkinning(const std::vector<glm::mat4> &nodeTransforms) {
 		for (size_t skinIndex = 0; skinIndex < skinObjects.size(); ++skinIndex) {
 			SkinObject &skinObject = skinObjects[skinIndex];
@@ -447,7 +448,6 @@ struct AnimatedCharacter {
 		}
 	}
 
-
 	void update(float time) {
 		if (animationIndex >= model.animations.size() ||
 			animationObject.samplers.empty())
@@ -461,7 +461,6 @@ struct AnimatedCharacter {
 			time, nodeTransforms);
 		updateSkinning(nodeTransforms);
 	}
-
 
 	bool loadModel(tinygltf::Model &model, const char *filename) {
 		tinygltf::TinyGLTF loader;
@@ -485,6 +484,78 @@ struct AnimatedCharacter {
 		return res;
 	}
 
+	bool loadBaseColorTexture() {
+		int materialIndex = -1;
+		for (const tinygltf::Mesh& mesh : model.meshes) {
+			for (const tinygltf::Primitive& primitive : mesh.primitives) {
+				if (primitive.material >= 0) {
+					materialIndex = primitive.material;
+					break;
+				}
+			}
+			if (materialIndex >= 0)
+				break;
+		}
+		if (materialIndex < 0)
+			return true;
+		if (materialIndex >= static_cast<int>(model.materials.size())) {
+			std::cerr << "Character references an invalid material." << std::endl;
+			return false;
+		}
+
+		const tinygltf::PbrMetallicRoughness& pbr =
+			model.materials[materialIndex].pbrMetallicRoughness;
+		if (pbr.baseColorFactor.size() == 4) {
+			baseColorFactor = glm::vec4(
+				static_cast<float>(pbr.baseColorFactor[0]),
+				static_cast<float>(pbr.baseColorFactor[1]),
+				static_cast<float>(pbr.baseColorFactor[2]),
+				static_cast<float>(pbr.baseColorFactor[3]));
+		}
+		const int textureIndex = pbr.baseColorTexture.index;
+		if (textureIndex < 0)
+			return true;
+		if (textureIndex >= static_cast<int>(model.textures.size())) {
+			std::cerr << "Character references an invalid base-color texture."
+				<< std::endl;
+			return false;
+		}
+
+		const int imageIndex = model.textures[textureIndex].source;
+		if (imageIndex < 0 || imageIndex >= static_cast<int>(model.images.size())) {
+			std::cerr << "Character references an invalid base-color image."
+				<< std::endl;
+			return false;
+		}
+		const tinygltf::Image& image = model.images[imageIndex];
+		if (image.pixel_type != TINYGLTF_COMPONENT_TYPE_UNSIGNED_BYTE ||
+			image.width <= 0 || image.height <= 0 ||
+			(image.component != 1 && image.component != 2 &&
+			 image.component != 3 && image.component != 4)) {
+			std::cerr << "Unsupported character base-color image format."
+				<< std::endl;
+			return false;
+		}
+
+		const GLenum formats[] = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
+		const GLint internalFormats[] = {
+			GL_R8, GL_RG8, GL_SRGB8, GL_SRGB8_ALPHA8
+		};
+		const GLenum format = formats[image.component - 1];
+		const GLint internalFormat = internalFormats[image.component - 1];
+		glGenTextures(1, &baseColorTextureID);
+		glBindTexture(GL_TEXTURE_2D, baseColorTextureID);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+			GL_LINEAR_MIPMAP_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, image.width,
+			image.height, 0, format, GL_UNSIGNED_BYTE, image.image.data());
+		glGenerateMipmap(GL_TEXTURE_2D);
+		return true;
+	}
+
 	bool initialize() {
 		const std::string assetDir = CGPROJECT_ASSET_DIR;
 		if (!loadModel(model, (assetDir + "/model/bot/bot.gltf").c_str())) {
@@ -492,6 +563,9 @@ struct AnimatedCharacter {
 		}
 
 		// Prepare buffers for rendering 
+		if (!loadBaseColorTexture())
+			return false;
+
 		primitiveObjects = bindModel(model);
 
 		// Prepare joint matrices
@@ -516,6 +590,14 @@ struct AnimatedCharacter {
 		jointMatricesID = glGetUniformLocation(programID, "jointMatrices");
 		lightPositionID = glGetUniformLocation(programID, "lightPosition");
 		lightIntensityID = glGetUniformLocation(programID, "lightIntensity");
+		baseColorTextureLocationID =
+			glGetUniformLocation(programID, "baseColorTexture");
+		hasBaseColorTextureID =
+			glGetUniformLocation(programID, "hasBaseColorTexture");
+		baseColorFactorID =
+			glGetUniformLocation(programID, "baseColorFactor");
+		glUseProgram(programID);
+		glUniform1i(baseColorTextureLocationID, 0);
 		return true;
 	}
 
@@ -676,6 +758,12 @@ struct AnimatedCharacter {
 		const glm::mat4 mvp = cameraMatrix * modelMatrix;
 		glUniformMatrix4fv(mvpMatrixID, 1, GL_FALSE, &mvp[0][0]);
 		glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, &modelMatrix[0][0]);
+		glUniform4fv(baseColorFactorID, 1, &baseColorFactor[0]);
+		glUniform1i(hasBaseColorTextureID,
+			baseColorTextureID != 0 ? 1 : 0);
+		glUniform1i(baseColorTextureLocationID, 0);
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, baseColorTextureID);
 
 		if (!skinObjects.empty()) {
 			glUniformMatrix4fv(jointMatricesID,
@@ -692,7 +780,12 @@ struct AnimatedCharacter {
 	}
 
 	void cleanup() {
-		glDeleteProgram(programID);
+		if (baseColorTextureID != 0)
+			glDeleteTextures(1, &baseColorTextureID);
+		if (programID != 0)
+			glDeleteProgram(programID);
+		baseColorTextureID = 0;
+		programID = 0;
 	}
 }; 
 

@@ -10,10 +10,11 @@ layout(location = 4) in vec4 vertexWeights;
 // Output data, to be interpolated for each fragment
 out vec3 worldPosition;
 out vec3 worldNormal;
+out vec2 textureUV;
 
 uniform mat4 MVP;
 uniform mat4 Model;
-uniform mat4 jointMatrices[25];
+uniform mat4 jointMatrices[52];
 
 void main() {
     mat4 skinMatrix =
@@ -30,4 +31,5 @@ void main() {
     worldPosition = world.xyz;
     worldNormal = normalize(
         transpose(inverse(mat3(Model))) * skinnedNormal);
+    textureUV = vertexUV;
 }
