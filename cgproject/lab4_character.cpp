@@ -47,6 +47,7 @@ static float playbackSpeed = 2.0f;
 struct MyBot {
 	// Shader variable IDs
 	GLuint mvpMatrixID;
+	GLuint modelMatrixID;
 	GLuint jointMatricesID;
 	GLuint lightPositionID;
 	GLuint lightIntensityID;
@@ -411,6 +412,7 @@ struct MyBot {
 
 		// Get a handle for GLSL variables
 		mvpMatrixID = glGetUniformLocation(programID, "MVP");
+		modelMatrixID = glGetUniformLocation(programID, "Model");
 		jointMatricesID = glGetUniformLocation(programID, "jointMatrices");
 		lightPositionID = glGetUniformLocation(programID, "lightPosition");
 		lightIntensityID = glGetUniformLocation(programID, "lightIntensity");
@@ -567,6 +569,8 @@ struct MyBot {
 		// Set camera
 		glm::mat4 mvp = cameraMatrix;
 		glUniformMatrix4fv(mvpMatrixID, 1, GL_FALSE, &mvp[0][0]);
+		const glm::mat4 modelMatrix(1.0f);
+		glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, &modelMatrix[0][0]);
 
 		if (!skinObjects.empty()) {
 			glUniformMatrix4fv(jointMatricesID,

@@ -13,7 +13,7 @@
 #define TINYGLTF_NO_STB_IMAGE_WRITE
 #define TINYGLTF_IMPLEMENTATION
 #include <tiny_gltf.h>
-#include "my_bot.h"
+#include "animated_character.h"
 #include <OpenEXR/ImfArray.h>
 #include <OpenEXR/ImfRgbaFile.h>
 
@@ -1390,8 +1390,11 @@ int main(void)
 		glfwTerminate();
 		return -1;
 	}
-	MyBot bot;
-	if (!bot.initialize()) {
+	AnimatedCharacter character;
+	if (!character.initialize(
+		assetPath("model/westerncharacter/westerncharacter.glb"),
+		"goofy_run")) {
+		character.cleanup();
 		shadowMap.cleanup();
 		vegetation.cleanup();
 		ground.cleanup();
@@ -1402,8 +1405,8 @@ int main(void)
 
 	glm::mat4 characterTransform(1.0f);
 	characterTransform = glm::translate(characterTransform,
-		glm::vec3(28.0f, 0.5f, -45.0f));
-	characterTransform = glm::scale(characterTransform, glm::vec3(0.1f));
+		glm::vec3(0.0f, -10.0f, -45.0f));
+	characterTransform = glm::scale(characterTransform, glm::vec3(10.0f));
 
 	glm::mat4 projectionMatrix = glm::perspective(
 		glm::radians(45.0f),
@@ -1418,8 +1421,8 @@ int main(void)
 		const double currentTime = glfwGetTime();
 		const float deltaTime = static_cast<float>(currentTime - previousTime);
 		previousTime = currentTime;
-		characterAnimationTime += deltaTime * 2.0;
-		bot.update(static_cast<float>(characterAnimationTime));
+		characterAnimationTime += deltaTime;
+		character.update(static_cast<float>(characterAnimationTime));
 
 		glm::vec3 forward(cameraFront.x, 0.0f, cameraFront.z);
 		if (glm::length(forward) > 0.0f)
@@ -1471,7 +1474,7 @@ int main(void)
 		vegetation.render(viewProjection, cameraPosition, nearLightSpaceMatrix,
 			farLightSpaceMatrix, shadowMap.nearDepthTextureID,
 			shadowMap.farDepthTextureID, lightPosition, sceneLightIntensity);
-		bot.render(viewProjection, characterTransform, lightPosition,
+		character.render(viewProjection, characterTransform, lightPosition,
 			sceneLightIntensity);
 
 		++frames;
@@ -1490,7 +1493,7 @@ int main(void)
 	}
 
 	shadowMap.cleanup();
-	bot.cleanup();
+	character.cleanup();
 	vegetation.cleanup();
 	ground.cleanup();
 	skybox.cleanup();
