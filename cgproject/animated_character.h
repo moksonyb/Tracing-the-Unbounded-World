@@ -11,11 +11,14 @@
 #endif
 #include <render/shader.h>
 
+#include <algorithm>
 #include <cassert>
+#include <cstdint>
 #include <cstring>
 #include <iostream>
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 #ifndef BUFFER_OFFSET
@@ -23,6 +26,7 @@
 #endif
 
 struct AnimatedCharacter {
+	static const size_t maxJointCount = 52;
 	// Shader variable IDs
 	GLuint mvpMatrixID;
 	GLuint modelMatrixID;
@@ -30,6 +34,7 @@ struct AnimatedCharacter {
 	GLuint lightPositionID;
 	GLuint lightIntensityID;
 	GLuint programID;
+	size_t animationIndex = 0;
 
 	tinygltf::Model model;
 
@@ -57,8 +62,9 @@ struct AnimatedCharacter {
 	struct SamplerObject {
 		std::vector<float> input;
 		std::vector<glm::vec4> output;
-		int interpolation;
-	};
+		std::string interpolation;
+	}
+;
 	struct ChannelObject {
 		int sampler;
 		std::string targetPath;
@@ -67,7 +73,7 @@ struct AnimatedCharacter {
 	struct AnimationObject {
 		std::vector<SamplerObject> samplers;	// Animation data
 	};
-	std::vector<AnimationObject> animationObjects;
+	AnimationObject animationObject;
 
 	glm::mat4 getNodeTransform(const tinygltf::Node& node) {
 		glm::mat4 transform(1.0f); 
@@ -131,6 +137,11 @@ struct AnimatedCharacter {
 			SkinObject skinObject;
 
 			const tinygltf::Skin &skin = model.skins[i];
+			if (skin.joints.size() > maxJointCount) {
+				std::cerr << "Character skin exceeds the shader joint limit."
+					<< std::endl;
+				return {};
+			}
 
 			// Read inverseBindMatrices
 			const tinygltf::Accessor &accessor = model.accessors[skin.inverseBindMatrices];
@@ -153,10 +164,10 @@ struct AnimatedCharacter {
 			skinObject.jointMatrices.resize(skin.joints.size());
 			std::vector<glm::mat4> localTransforms(model.nodes.size());
 			std::vector<glm::mat4> globalTransforms(model.nodes.size());
-			int rootNodeIndex = skin.skeleton >= 0 ? skin.skeleton : skin.joints[0];
-			computeLocalNodeTransform(model, rootNodeIndex, localTransforms);
-			computeGlobalNodeTransform(model, localTransforms, rootNodeIndex,
-				glm::mat4(1.0f), globalTransforms);
+			for (size_t nodeIndex = 0; nodeIndex < model.nodes.size(); ++nodeIndex)
+				localTransforms[nodeIndex] = getNodeTransform(model.nodes[nodeIndex]);
+			computeSceneGlobalNodeTransforms(model, localTransforms,
+				globalTransforms);
 
 			for (size_t j = 0; j < skin.joints.size(); ++j) {
 				int jointNodeIndex = skin.joints[j];
@@ -169,6 +180,7 @@ struct AnimatedCharacter {
 		}
 		return skinObjects;
 	}
+
 
 	int findKeyframeIndex(const std::vector<float>& times, float animationTime) 
 	{
@@ -193,67 +205,156 @@ struct AnimatedCharacter {
 		return times.size() - 2;
 	}
 
-	std::vector<AnimationObject> prepareAnimation(const tinygltf::Model &model) 
-	{
-		std::vector<AnimationObject> animationObjects;
-		for (const auto &anim : model.animations) {
-			AnimationObject animationObject;
-			
-			for (const auto &sampler : anim.samplers) {
-				SamplerObject samplerObject;
+	bool readAnimationComponent(int componentType, bool normalized,
+		const unsigned char* data, float& value) const {
+		switch (componentType) {
+		case TINYGLTF_COMPONENT_TYPE_FLOAT:
+			std::memcpy(&value, data, sizeof(float));
+			return true;
+		case TINYGLTF_COMPONENT_TYPE_BYTE: {
+			int8_t component;
+			std::memcpy(&component, data, sizeof(component));
+			value = normalized
+				? std::max(static_cast<float>(component) / 127.0f, -1.0f)
+				: static_cast<float>(component);
+			return true;
+		}
+		case TINYGLTF_COMPONENT_TYPE_UNSIGNED_BYTE: {
+			uint8_t component;
+			std::memcpy(&component, data, sizeof(component));
+			value = normalized
+				? static_cast<float>(component) / 255.0f
+				: static_cast<float>(component);
+			return true;
+		}
+		case TINYGLTF_COMPONENT_TYPE_SHORT: {
+			int16_t component;
+			std::memcpy(&component, data, sizeof(component));
+			value = normalized
+				? std::max(static_cast<float>(component) / 32767.0f, -1.0f)
+				: static_cast<float>(component);
+			return true;
+		}
+		case TINYGLTF_COMPONENT_TYPE_UNSIGNED_SHORT: {
+			uint16_t component;
+			std::memcpy(&component, data, sizeof(component));
+			value = normalized
+				? static_cast<float>(component) / 65535.0f
+				: static_cast<float>(component);
+			return true;
+		}
+		case TINYGLTF_COMPONENT_TYPE_UNSIGNED_INT: {
+			uint32_t component;
+			std::memcpy(&component, data, sizeof(component));
+			value = normalized
+				? static_cast<float>(
+					static_cast<double>(component) / 4294967295.0)
+				: static_cast<float>(component);
+			return true;
+		}
+		default:
+			return false;
+		}
+	}
 
-				const tinygltf::Accessor &inputAccessor = model.accessors[sampler.input];
-				const tinygltf::BufferView &inputBufferView = model.bufferViews[inputAccessor.bufferView];
-				const tinygltf::Buffer &inputBuffer = model.buffers[inputBufferView.buffer];
+	AnimationObject prepareAnimation(const tinygltf::Model& model,
+		size_t selectedAnimationIndex) {
+		AnimationObject animationObject;
+		const tinygltf::Animation& animation =
+			model.animations[selectedAnimationIndex];
+		for (const tinygltf::AnimationSampler& sampler : animation.samplers) {
+			SamplerObject samplerObject;
+			samplerObject.interpolation = sampler.interpolation.empty()
+				? "LINEAR" : sampler.interpolation;
+			const tinygltf::Accessor& inputAccessor =
+				model.accessors[sampler.input];
+			const tinygltf::BufferView& inputBufferView =
+				model.bufferViews[inputAccessor.bufferView];
+			const tinygltf::Buffer& inputBuffer =
+				model.buffers[inputBufferView.buffer];
 
-				assert(inputAccessor.componentType == TINYGLTF_COMPONENT_TYPE_FLOAT);
-				assert(inputAccessor.type == TINYGLTF_TYPE_SCALAR);
-
-				// Input (time) values
-				samplerObject.input.resize(inputAccessor.count);
-
-				const unsigned char *inputPtr = &inputBuffer.data[inputBufferView.byteOffset + inputAccessor.byteOffset];
-				const float *inputBuf = reinterpret_cast<const float*>(inputPtr);
-
-				// Read input (time) values
-				int stride = inputAccessor.ByteStride(inputBufferView);
-				for (size_t i = 0; i < inputAccessor.count; ++i) {
-					samplerObject.input[i] = *reinterpret_cast<const float*>(inputPtr + i * stride);
-				}
-				
-				const tinygltf::Accessor &outputAccessor = model.accessors[sampler.output];
-				const tinygltf::BufferView &outputBufferView = model.bufferViews[outputAccessor.bufferView];
-				const tinygltf::Buffer &outputBuffer = model.buffers[outputBufferView.buffer];
-
-				assert(outputAccessor.componentType == TINYGLTF_COMPONENT_TYPE_FLOAT);
-
-				const unsigned char *outputPtr = &outputBuffer.data[outputBufferView.byteOffset + outputAccessor.byteOffset];
-				const float *outputBuf = reinterpret_cast<const float*>(outputPtr);
-
-				int outputStride = outputAccessor.ByteStride(outputBufferView);
-				
-				// Output values
-				samplerObject.output.resize(outputAccessor.count);
-				
-				for (size_t i = 0; i < outputAccessor.count; ++i) {
-
-					if (outputAccessor.type == TINYGLTF_TYPE_VEC3) {
-						memcpy(&samplerObject.output[i], outputPtr + i * 3 * sizeof(float), 3 * sizeof(float));
-					} else if (outputAccessor.type == TINYGLTF_TYPE_VEC4) {
-						memcpy(&samplerObject.output[i], outputPtr + i * 4 * sizeof(float), 4 * sizeof(float));
-					} else {
-						std::cout << "Unsupport accessor type ..." << std::endl;
-					}
-
-				}
-
-				animationObject.samplers.push_back(samplerObject);			
+			if (inputAccessor.componentType != TINYGLTF_COMPONENT_TYPE_FLOAT ||
+				inputAccessor.type != TINYGLTF_TYPE_SCALAR) {
+				std::cerr << "Unsupported animation time accessor." << std::endl;
+				return {};
+			}
+			if (samplerObject.interpolation != "LINEAR" &&
+				samplerObject.interpolation != "STEP") {
+				std::cerr << "Unsupported animation interpolation: "
+					<< samplerObject.interpolation << std::endl;
+				return {};
 			}
 
-			animationObjects.push_back(animationObject);
+			samplerObject.input.resize(inputAccessor.count);
+			const unsigned char* input = inputBuffer.data.data() +
+				inputBufferView.byteOffset + inputAccessor.byteOffset;
+			const int stride = inputAccessor.ByteStride(inputBufferView);
+			for (size_t i = 0; i < inputAccessor.count; ++i)
+				std::memcpy(&samplerObject.input[i], input + i * stride,
+					sizeof(float));
+
+			const tinygltf::Accessor& outputAccessor =
+				model.accessors[sampler.output];
+			const tinygltf::BufferView& outputBufferView =
+				model.bufferViews[outputAccessor.bufferView];
+			const tinygltf::Buffer& outputBuffer =
+				model.buffers[outputBufferView.buffer];
+			const size_t componentCount =
+				outputAccessor.type == TINYGLTF_TYPE_VEC3 ? 3 :
+				outputAccessor.type == TINYGLTF_TYPE_VEC4 ? 4 : 0;
+			size_t componentSize = 0;
+			switch (outputAccessor.componentType) {
+			case TINYGLTF_COMPONENT_TYPE_BYTE:
+			case TINYGLTF_COMPONENT_TYPE_UNSIGNED_BYTE:
+				componentSize = sizeof(uint8_t);
+				break;
+			case TINYGLTF_COMPONENT_TYPE_SHORT:
+			case TINYGLTF_COMPONENT_TYPE_UNSIGNED_SHORT:
+				componentSize = sizeof(uint16_t);
+				break;
+			case TINYGLTF_COMPONENT_TYPE_UNSIGNED_INT:
+				componentSize = sizeof(uint32_t);
+				break;
+			case TINYGLTF_COMPONENT_TYPE_FLOAT:
+				componentSize = sizeof(float);
+				break;
+			default:
+				break;
+			}
+			const int outputStride = outputAccessor.ByteStride(outputBufferView);
+			if (componentCount == 0 || componentSize == 0 ||
+				outputStride < 0 ||
+				static_cast<size_t>(outputStride) <
+					componentCount * componentSize ||
+				outputAccessor.count != inputAccessor.count) {
+				std::cerr << "Unsupported animation output accessor."
+					<< std::endl;
+				return {};
+			}
+
+			samplerObject.output.resize(outputAccessor.count,
+				glm::vec4(0.0f));
+			const unsigned char* output = outputBuffer.data.data() +
+				outputBufferView.byteOffset + outputAccessor.byteOffset;
+			for (size_t i = 0; i < outputAccessor.count; ++i) {
+				for (size_t component = 0;
+					component < componentCount; ++component) {
+					if (!readAnimationComponent(outputAccessor.componentType,
+						outputAccessor.normalized,
+						output + i * outputStride + component * componentSize,
+						samplerObject.output[i][component])) {
+						std::cerr << "Unsupported animation output component."
+							<< std::endl;
+						return {};
+					}
+				}
+			}
+
+			animationObject.samplers.push_back(std::move(samplerObject));
 		}
-		return animationObjects;
+		return animationObject;
 	}
+
 
 	void updateAnimation(
 		const tinygltf::Model &model, 
@@ -280,35 +381,40 @@ struct AnimatedCharacter {
 
 		for (const auto &channel : anim.channels) {
 			int targetNodeIndex = channel.target_node;
-			const auto &sampler = anim.samplers[channel.sampler];
-			const std::vector<float> &times = animationObject.samplers[channel.sampler].input;
-			float animationTime = fmod(time, times.back());
+			const SamplerObject& samplerObject =
+				animationObject.samplers[channel.sampler];
+			const std::vector<float>& times = samplerObject.input;
+			if (times.size() < 2 || samplerObject.output.size() != times.size())
+				continue;
+			const float duration = times.back() - times.front();
+			if (duration <= 0.0f)
+				continue;
+			float animationTime = times.front() + fmod(time, duration);
 			int keyframeIndex = findKeyframeIndex(times, animationTime);
 			int nextKeyframeIndex = (keyframeIndex + 1 < (int)times.size()) ? keyframeIndex + 1 : keyframeIndex;
 
-			const tinygltf::Accessor &outputAccessor = model.accessors[sampler.output];
-			const tinygltf::BufferView &outputBufferView = model.bufferViews[outputAccessor.bufferView];
-			const tinygltf::Buffer &outputBuffer = model.buffers[outputBufferView.buffer];
-			const unsigned char *outputPtr = &outputBuffer.data[outputBufferView.byteOffset + outputAccessor.byteOffset];
-			float amount = times[nextKeyframeIndex] == times[keyframeIndex] ? 0.0f :
+			const float amount = samplerObject.interpolation == "STEP" ||
+				times[nextKeyframeIndex] == times[keyframeIndex] ? 0.0f :
 				(animationTime - times[keyframeIndex]) / (times[nextKeyframeIndex] - times[keyframeIndex]);
+			const glm::vec4& output0 =
+				samplerObject.output[keyframeIndex];
+			const glm::vec4& output1 =
+				samplerObject.output[nextKeyframeIndex];
 
 			if (channel.target_path == "translation") {
-				glm::vec3 translation0, translation1;
-				memcpy(&translation0, outputPtr + keyframeIndex * 3 * sizeof(float), 3 * sizeof(float));
-				memcpy(&translation1, outputPtr + nextKeyframeIndex * 3 * sizeof(float), 3 * sizeof(float));
+				const glm::vec3 translation0(output0);
+				const glm::vec3 translation1(output1);
 				translations[targetNodeIndex] = glm::mix(translation0, translation1, amount);
 			} else if (channel.target_path == "rotation") {
-				glm::quat rotation0, rotation1;
-				memcpy(&rotation0, outputPtr + keyframeIndex * 4 * sizeof(float), 4 * sizeof(float));
-				memcpy(&rotation1, outputPtr + nextKeyframeIndex * 4 * sizeof(float), 4 * sizeof(float));
+				const glm::quat rotation0(output0.w, output0.x,
+					output0.y, output0.z);
+				const glm::quat rotation1(output1.w, output1.x,
+					output1.y, output1.z);
 				rotations[targetNodeIndex] = glm::normalize(glm::slerp(
-					glm::normalize(glm::quat(rotation0.w, rotation0.x, rotation0.y, rotation0.z)),
-					glm::normalize(glm::quat(rotation1.w, rotation1.x, rotation1.y, rotation1.z)), amount));
+					glm::normalize(rotation0), glm::normalize(rotation1), amount));
 			} else if (channel.target_path == "scale") {
-				glm::vec3 scale0, scale1;
-				memcpy(&scale0, outputPtr + keyframeIndex * 3 * sizeof(float), 3 * sizeof(float));
-				memcpy(&scale1, outputPtr + nextKeyframeIndex * 3 * sizeof(float), 3 * sizeof(float));
+				const glm::vec3 scale0(output0);
+				const glm::vec3 scale1(output1);
 				scales[targetNodeIndex] = glm::mix(scale0, scale1, amount);
 			}
 			animated[targetNodeIndex] = true;
@@ -323,14 +429,14 @@ struct AnimatedCharacter {
 		}
 	}
 
+
 	void updateSkinning(const std::vector<glm::mat4> &nodeTransforms) {
 		for (size_t skinIndex = 0; skinIndex < skinObjects.size(); ++skinIndex) {
 			SkinObject &skinObject = skinObjects[skinIndex];
 			const tinygltf::Skin &skin = model.skins[skinIndex];
 			std::vector<glm::mat4> globalTransforms(model.nodes.size());
-			int rootNodeIndex = skin.skeleton >= 0 ? skin.skeleton : skin.joints[0];
-			computeGlobalNodeTransform(model, nodeTransforms, rootNodeIndex,
-				glm::mat4(1.0f), globalTransforms);
+			computeSceneGlobalNodeTransforms(model, nodeTransforms,
+				globalTransforms);
 
 			for (size_t j = 0; j < skin.joints.size(); ++j) {
 				int jointNodeIndex = skin.joints[j];
@@ -341,18 +447,21 @@ struct AnimatedCharacter {
 		}
 	}
 
+
 	void update(float time) {
-		if (model.animations.empty() || animationObjects.empty())
+		if (animationIndex >= model.animations.size() ||
+			animationObject.samplers.empty())
 			return;
 
 		std::vector<glm::mat4> nodeTransforms(model.nodes.size());
 		for (size_t i = 0; i < model.nodes.size(); ++i)
 			nodeTransforms[i] = getNodeTransform(model.nodes[i]);
 
-		updateAnimation(model, model.animations[0], animationObjects[0],
+		updateAnimation(model, model.animations[animationIndex], animationObject,
 			time, nodeTransforms);
 		updateSkinning(nodeTransforms);
 	}
+
 
 	bool loadModel(tinygltf::Model &model, const char *filename) {
 		tinygltf::TinyGLTF loader;
