@@ -1344,6 +1344,253 @@ struct ShadowMap {
 	}
 };
 
+struct PostProcessing {
+	int width = 0;
+	int height = 0;
+	int effectWidth = 0;
+	int effectHeight = 0;
+	GLuint sceneFramebufferID = 0;
+	GLuint sceneColorTextureID = 0;
+	GLuint sceneDepthTextureID = 0;
+	GLuint ambientOcclusionFramebufferID = 0;
+	GLuint ambientOcclusionTextureID = 0;
+	GLuint ambientOcclusionBlurFramebufferID = 0;
+	GLuint ambientOcclusionBlurTextureID = 0;
+	GLuint bloomFramebufferIDs[2] = { 0, 0 };
+	GLuint bloomTextureIDs[2] = { 0, 0 };
+	GLuint fullscreenVertexArrayID = 0;
+	GLuint ambientOcclusionProgramID = 0;
+	GLuint ambientOcclusionBlurProgramID = 0;
+	GLuint bloomProgramID = 0;
+	GLuint compositeProgramID = 0;
+	GLint inverseProjectionMatrixID = -1;
+	GLint projectionMatrixID = -1;
+	GLint depthTexelSizeID = -1;
+	GLint aoBlurTexelSizeID = -1;
+	GLint aoBlurDirectionID = -1;
+	GLint bloomExtractBrightID = -1;
+	GLint bloomHorizontalID = -1;
+	GLint bloomTexelSizeID = -1;
+	GLint bloomThresholdID = -1;
+	GLint sceneTextureID = -1;
+	GLint ambientOcclusionTextureUniformID = -1;
+	GLint bloomTextureID = -1;
+	GLint compositeDepthTextureID = -1;
+	GLint bloomStrengthID = -1;
+
+	bool createColorTarget(GLuint& framebufferID, GLuint& textureID,
+		int targetWidth, int targetHeight, GLint internalFormat,
+		GLenum format) {
+		glGenFramebuffers(1, &framebufferID);
+		glBindFramebuffer(GL_FRAMEBUFFER, framebufferID);
+		glGenTextures(1, &textureID);
+		glBindTexture(GL_TEXTURE_2D, textureID);
+		glTexImage2D(GL_TEXTURE_2D, 0, internalFormat,
+			targetWidth, targetHeight, 0, format, GL_FLOAT, nullptr);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+			GL_TEXTURE_2D, textureID, 0);
+		glDrawBuffer(GL_COLOR_ATTACHMENT0);
+		if (glCheckFramebufferStatus(GL_FRAMEBUFFER) !=
+			GL_FRAMEBUFFER_COMPLETE) {
+			return false;
+		}
+		return true;
+	}
+
+	bool initialize(int framebufferWidth, int framebufferHeight) {
+		if (framebufferWidth <= 0 || framebufferHeight <= 0) {
+			std::cerr << "Invalid framebuffer size for post-processing."
+				<< std::endl;
+			return false;
+		}
+		width = framebufferWidth;
+		height = framebufferHeight;
+		effectWidth = std::max(1, (width + 1) / 2);
+		effectHeight = std::max(1, (height + 1) / 2);
+
+		glGenFramebuffers(1, &sceneFramebufferID);
+		glBindFramebuffer(GL_FRAMEBUFFER, sceneFramebufferID);
+		glGenTextures(1, &sceneColorTextureID);
+		glBindTexture(GL_TEXTURE_2D, sceneColorTextureID);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, width, height, 0,
+			GL_RGBA, GL_FLOAT, nullptr);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+			GL_TEXTURE_2D, sceneColorTextureID, 0);
+		glGenTextures(1, &sceneDepthTextureID);
+		glBindTexture(GL_TEXTURE_2D, sceneDepthTextureID);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, width, height, 0,
+			GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, nullptr);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
+			GL_TEXTURE_2D, sceneDepthTextureID, 0);
+		glDrawBuffer(GL_COLOR_ATTACHMENT0);
+		if (glCheckFramebufferStatus(GL_FRAMEBUFFER) !=
+			GL_FRAMEBUFFER_COMPLETE) {
+			std::cerr << "Failed to create scene framebuffer for post-processing."
+				<< std::endl;
+			return false;
+		}
+
+		if (!createColorTarget(ambientOcclusionFramebufferID,
+			ambientOcclusionTextureID, width, height,
+			GL_R16F, GL_RED)) {
+			std::cerr << "Failed to create ambient-occlusion framebuffer."
+				<< std::endl;
+			return false;
+		}
+		if (!createColorTarget(ambientOcclusionBlurFramebufferID,
+			ambientOcclusionBlurTextureID, width, height,
+			GL_R16F, GL_RED)) {
+			std::cerr << "Failed to create ambient-occlusion blur framebuffer."
+				<< std::endl;
+			return false;
+		}
+		for (int i = 0; i < 2; ++i) {
+			if (!createColorTarget(bloomFramebufferIDs[i], bloomTextureIDs[i],
+				effectWidth, effectHeight, GL_RGBA16F, GL_RGBA)) {
+				std::cerr << "Failed to create bloom framebuffer."
+					<< std::endl;
+				return false;
+			}
+		}
+
+		const std::string vertexShader = assetPath("shader/postprocess.vert");
+		const std::string ambientOcclusionFragment =
+			assetPath("shader/ssao.frag");
+		const std::string ambientOcclusionBlurFragment =
+			assetPath("shader/ao_blur.frag");
+		const std::string bloomFragment = assetPath("shader/bloom.frag");
+		const std::string compositeFragment = assetPath("shader/composite.frag");
+		ambientOcclusionProgramID = LoadShadersFromFile(
+			vertexShader.c_str(), ambientOcclusionFragment.c_str());
+		ambientOcclusionBlurProgramID = LoadShadersFromFile(
+			vertexShader.c_str(), ambientOcclusionBlurFragment.c_str());
+		bloomProgramID = LoadShadersFromFile(
+			vertexShader.c_str(), bloomFragment.c_str());
+		compositeProgramID = LoadShadersFromFile(
+			vertexShader.c_str(), compositeFragment.c_str());
+		if (ambientOcclusionProgramID == 0 ||
+			ambientOcclusionBlurProgramID == 0 || bloomProgramID == 0 ||
+			compositeProgramID == 0) {
+			std::cerr << "Failed to load post-processing shaders." << std::endl;
+			return false;
+		}
+
+		inverseProjectionMatrixID = glGetUniformLocation(
+			ambientOcclusionProgramID, "inverseProjection");
+		projectionMatrixID = glGetUniformLocation(
+			ambientOcclusionProgramID, "projection");
+		depthTexelSizeID = glGetUniformLocation(
+			ambientOcclusionProgramID, "depthTexelSize");
+		aoBlurTexelSizeID = glGetUniformLocation(
+			ambientOcclusionBlurProgramID, "aoTexelSize");
+		aoBlurDirectionID = glGetUniformLocation(
+			ambientOcclusionBlurProgramID, "blurDirection");
+		bloomExtractBrightID = glGetUniformLocation(
+			bloomProgramID, "extractBright");
+		bloomHorizontalID = glGetUniformLocation(
+			bloomProgramID, "horizontal");
+		bloomTexelSizeID = glGetUniformLocation(
+			bloomProgramID, "texelSize");
+		bloomThresholdID = glGetUniformLocation(
+			bloomProgramID, "threshold");
+		sceneTextureID = glGetUniformLocation(compositeProgramID, "sceneTexture");
+		ambientOcclusionTextureUniformID = glGetUniformLocation(
+			compositeProgramID, "ambientOcclusionTexture");
+		bloomTextureID = glGetUniformLocation(compositeProgramID, "bloomTexture");
+		compositeDepthTextureID = glGetUniformLocation(
+			compositeProgramID, "depthTexture");
+		bloomStrengthID = glGetUniformLocation(
+			compositeProgramID, "bloomStrength");
+
+		glUseProgram(ambientOcclusionProgramID);
+		glUniform1i(glGetUniformLocation(
+			ambientOcclusionProgramID, "depthTexture"), 0);
+		glUniform1f(glGetUniformLocation(
+			ambientOcclusionProgramID, "sampleRadius"), 2.5f);
+		glUniform1f(glGetUniformLocation(
+			ambientOcclusionProgramID, "depthBias"), 0.12f);
+		glUniform1f(glGetUniformLocation(
+			ambientOcclusionProgramID, "strength"), 0.85f);
+		glUseProgram(ambientOcclusionBlurProgramID);
+		glUniform1i(glGetUniformLocation(
+			ambientOcclusionBlurProgramID, "ambientOcclusionTexture"), 0);
+		glUniform1i(glGetUniformLocation(
+			ambientOcclusionBlurProgramID, "depthTexture"), 1);
+		glUniform1f(glGetUniformLocation(
+			ambientOcclusionBlurProgramID, "nearPlane"), 0.5f);
+		glUniform1f(glGetUniformLocation(
+			ambientOcclusionBlurProgramID, "farPlane"), 10000.0f);
+		glUseProgram(bloomProgramID);
+		glUniform1i(glGetUniformLocation(bloomProgramID, "sourceTexture"), 0);
+		glUniform1f(bloomThresholdID, 0.78f);
+		glUseProgram(compositeProgramID);
+		glUniform1i(sceneTextureID, 0);
+		glUniform1i(ambientOcclusionTextureUniformID, 1);
+		glUniform1i(bloomTextureID, 2);
+		glUniform1i(compositeDepthTextureID, 3);
+		glUniform1f(bloomStrengthID, 0.25f);
+
+		glGenVertexArrays(1, &fullscreenVertexArrayID);
+		glBindVertexArray(0);
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+		return true;
+	}
+
+	void cleanup() {
+		if (sceneFramebufferID != 0)
+			glDeleteFramebuffers(1, &sceneFramebufferID);
+		if (ambientOcclusionFramebufferID != 0)
+			glDeleteFramebuffers(1, &ambientOcclusionFramebufferID);
+		if (ambientOcclusionBlurFramebufferID != 0)
+			glDeleteFramebuffers(1, &ambientOcclusionBlurFramebufferID);
+		glDeleteFramebuffers(2, bloomFramebufferIDs);
+		const GLuint textures[] = {
+			sceneColorTextureID, sceneDepthTextureID,
+			ambientOcclusionTextureID, ambientOcclusionBlurTextureID,
+			bloomTextureIDs[0], bloomTextureIDs[1]
+		};
+		glDeleteTextures(6, textures);
+		if (fullscreenVertexArrayID != 0)
+			glDeleteVertexArrays(1, &fullscreenVertexArrayID);
+		if (ambientOcclusionProgramID != 0)
+			glDeleteProgram(ambientOcclusionProgramID);
+		if (ambientOcclusionBlurProgramID != 0)
+			glDeleteProgram(ambientOcclusionBlurProgramID);
+		if (bloomProgramID != 0)
+			glDeleteProgram(bloomProgramID);
+		if (compositeProgramID != 0)
+			glDeleteProgram(compositeProgramID);
+		sceneFramebufferID = 0;
+		sceneColorTextureID = 0;
+		sceneDepthTextureID = 0;
+		ambientOcclusionFramebufferID = 0;
+		ambientOcclusionTextureID = 0;
+		ambientOcclusionBlurFramebufferID = 0;
+		ambientOcclusionBlurTextureID = 0;
+		bloomFramebufferIDs[0] = 0;
+		bloomFramebufferIDs[1] = 0;
+		bloomTextureIDs[0] = 0;
+		bloomTextureIDs[1] = 0;
+		fullscreenVertexArrayID = 0;
+		ambientOcclusionProgramID = 0;
+		ambientOcclusionBlurProgramID = 0;
+		bloomProgramID = 0;
+		compositeProgramID = 0;
+	}
+};
+
 static void updateCameraFront() {
 	const float yaw = glm::radians(cameraYaw);
 	const float pitch = glm::radians(cameraPitch);
