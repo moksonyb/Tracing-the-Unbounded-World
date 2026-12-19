@@ -1548,6 +1548,94 @@ struct PostProcessing {
 		return true;
 	}
 
+	void beginScene() const {
+		glBindFramebuffer(GL_FRAMEBUFFER, sceneFramebufferID);
+		glViewport(0, 0, width, height);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	}
+
+	void render(const glm::mat4& projection) const {
+		glDisable(GL_DEPTH_TEST);
+		glDisable(GL_CULL_FACE);
+		glDisable(GL_BLEND);
+		glBindVertexArray(fullscreenVertexArrayID);
+
+		glBindFramebuffer(GL_FRAMEBUFFER, ambientOcclusionFramebufferID);
+		glViewport(0, 0, width, height);
+		glUseProgram(ambientOcclusionProgramID);
+		const glm::mat4 inverseProjection = glm::inverse(projection);
+		glUniformMatrix4fv(inverseProjectionMatrixID, 1, GL_FALSE,
+			&inverseProjection[0][0]);
+		glUniformMatrix4fv(projectionMatrixID, 1, GL_FALSE,
+			&projection[0][0]);
+		glUniform2f(depthTexelSizeID, 1.0f / width, 1.0f / height);
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, sceneDepthTextureID);
+		glDrawArrays(GL_TRIANGLES, 0, 3);
+
+		glUseProgram(ambientOcclusionBlurProgramID);
+		glUniform2f(aoBlurTexelSizeID,
+			1.0f / width, 1.0f / height);
+		glActiveTexture(GL_TEXTURE1);
+		glBindTexture(GL_TEXTURE_2D, sceneDepthTextureID);
+		glBindFramebuffer(GL_FRAMEBUFFER, ambientOcclusionBlurFramebufferID);
+		glUniform2f(aoBlurDirectionID, 1.0f, 0.0f);
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, ambientOcclusionTextureID);
+		glDrawArrays(GL_TRIANGLES, 0, 3);
+
+		glBindFramebuffer(GL_FRAMEBUFFER, ambientOcclusionFramebufferID);
+		glUniform2f(aoBlurDirectionID, 0.0f, 1.0f);
+		glBindTexture(GL_TEXTURE_2D, ambientOcclusionBlurTextureID);
+		glDrawArrays(GL_TRIANGLES, 0, 3);
+
+		glBindFramebuffer(GL_FRAMEBUFFER, bloomFramebufferIDs[0]);
+		glUseProgram(bloomProgramID);
+		glViewport(0, 0, effectWidth, effectHeight);
+		glUniform1i(bloomExtractBrightID, 1);
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, sceneColorTextureID);
+		glDrawArrays(GL_TRIANGLES, 0, 3);
+
+		glUniform1i(bloomExtractBrightID, 0);
+		glUniform2f(bloomTexelSizeID,
+			1.0f / effectWidth, 1.0f / effectHeight);
+		int sourceIndex = 0;
+		for (int pass = 0; pass < 3; ++pass) {
+			int targetIndex = 1 - sourceIndex;
+			glBindFramebuffer(GL_FRAMEBUFFER, bloomFramebufferIDs[targetIndex]);
+			glUniform1i(bloomHorizontalID, 1);
+			glBindTexture(GL_TEXTURE_2D, bloomTextureIDs[sourceIndex]);
+			glDrawArrays(GL_TRIANGLES, 0, 3);
+
+			sourceIndex = targetIndex;
+			targetIndex = 1 - sourceIndex;
+			glBindFramebuffer(GL_FRAMEBUFFER, bloomFramebufferIDs[targetIndex]);
+			glUniform1i(bloomHorizontalID, 0);
+			glBindTexture(GL_TEXTURE_2D, bloomTextureIDs[sourceIndex]);
+			glDrawArrays(GL_TRIANGLES, 0, 3);
+			sourceIndex = targetIndex;
+		}
+
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+		glViewport(0, 0, width, height);
+		glUseProgram(compositeProgramID);
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, sceneColorTextureID);
+		glActiveTexture(GL_TEXTURE1);
+		glBindTexture(GL_TEXTURE_2D, ambientOcclusionTextureID);
+		glActiveTexture(GL_TEXTURE2);
+		glBindTexture(GL_TEXTURE_2D, bloomTextureIDs[sourceIndex]);
+		glActiveTexture(GL_TEXTURE3);
+		glBindTexture(GL_TEXTURE_2D, sceneDepthTextureID);
+		glDrawArrays(GL_TRIANGLES, 0, 3);
+
+		glBindVertexArray(0);
+		glActiveTexture(GL_TEXTURE0);
+		glEnable(GL_DEPTH_TEST);
+		glEnable(GL_CULL_FACE);
+	}
+
 	void cleanup() {
 		if (sceneFramebufferID != 0)
 			glDeleteFramebuffers(1, &sceneFramebufferID);
@@ -1691,15 +1779,26 @@ int main(void)
 		glfwTerminate();
 		return -1;
 	}
+	PostProcessing postProcessing;
+	if (!postProcessing.initialize(framebufferWidth, framebufferHeight)) {
+		postProcessing.cleanup();
+		character.cleanup();
+		shadowMap.cleanup();
+		vegetation.cleanup();
+		ground.cleanup();
+		skybox.cleanup();
+		glfwTerminate();
+		return -1;
+	}
 
 	const float characterPathRadius = 100.0f;
 	const float characterPathAngularSpeed = 0.2f;
 	const glm::vec2 characterPathCenter(-characterPathRadius, -45.0f);
 
 	glm::mat4 projectionMatrix = glm::perspective(
-		glm::radians(45.0f),
+		glm::radians(60.0f),
 		static_cast<float>(framebufferWidth) / framebufferHeight,
-		0.1f, 50000.0f);
+		0.5f, 10000.0f);
 	double previousTime = glfwGetTime();
 	double characterAnimationTime = 0.0;
 	double fpsElapsed = 0.0;
@@ -1717,7 +1816,7 @@ int main(void)
 		glm::mat4 characterTransform(1.0f);
 		characterTransform = glm::translate(characterTransform, glm::vec3(
 			characterPathCenter.x + characterPathRadius * std::cos(pathAngle),
-			-10.0f,
+			-9.95f,
 			characterPathCenter.y + characterPathRadius * std::sin(pathAngle)));
 		characterTransform = glm::rotate(characterTransform, -pathAngle,
 			glm::vec3(0.0f, 1.0f, 0.0f));
@@ -1762,7 +1861,7 @@ int main(void)
 		character.renderDepth(farLightSpaceMatrix, characterTransform);
 		shadowMap.end(framebufferWidth, framebufferHeight);
 
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		postProcessing.beginScene();
 		skybox.position = cameraPosition;
 		glDepthMask(GL_FALSE);
 		glDisable(GL_CULL_FACE);
@@ -1782,6 +1881,7 @@ int main(void)
 			cameraFront,
 			shadowMap.nearDepthTextureID, shadowMap.farDepthTextureID,
 			lightPosition, sceneLightIntensity);
+		postProcessing.render(projectionMatrix);
 
 		++frames;
 		fpsElapsed += deltaTime;
@@ -1798,6 +1898,7 @@ int main(void)
 		glfwPollEvents();
 	}
 
+	postProcessing.cleanup();
 	shadowMap.cleanup();
 	character.cleanup();
 	vegetation.cleanup();
