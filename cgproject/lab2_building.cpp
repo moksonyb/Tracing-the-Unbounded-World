@@ -486,6 +486,8 @@ struct GLTFModel {
 	std::vector<GLuint> vertexArrays;
 	std::vector<GLuint> textures;
 	std::vector<GLuint> texturesByImage;
+	float minimumY = 0.0f;
+	bool hasPositionBounds = false;
 
 	GLuint loadBaseColorTexture(const tinygltf::Model& model, int materialIndex) {
 		if (materialIndex < 0 ||
@@ -575,6 +577,33 @@ struct GLTFModel {
 					std::cerr << "Skipping unsupported primitive in GLB model."
 						<< std::endl;
 					continue;
+				}
+				const int positionAccessorIndex = positionIt->second;
+				if (positionAccessorIndex >= 0 &&
+					static_cast<size_t>(positionAccessorIndex) <
+						model.accessors.size()) {
+					const tinygltf::Accessor& positionAccessor =
+						model.accessors[positionAccessorIndex];
+					if (positionAccessor.minValues.size() >= 3 &&
+						positionAccessor.maxValues.size() >= 3) {
+						for (int corner = 0; corner < 8; ++corner) {
+							const glm::vec3 position(
+								static_cast<float>((corner & 1)
+									? positionAccessor.maxValues[0]
+									: positionAccessor.minValues[0]),
+								static_cast<float>((corner & 2)
+									? positionAccessor.maxValues[1]
+									: positionAccessor.minValues[1]),
+								static_cast<float>((corner & 4)
+									? positionAccessor.maxValues[2]
+									: positionAccessor.minValues[2]));
+							const float transformedY =
+								(nodeTransform * glm::vec4(position, 1.0f)).y;
+							if (!hasPositionBounds || transformedY < minimumY)
+								minimumY = transformedY;
+							hasPositionBounds = true;
+						}
+					}
 				}
 
 				GLuint vertexArray = 0;
@@ -743,6 +772,8 @@ struct GLTFModel {
 		buffers.clear();
 		textures.clear();
 		texturesByImage.clear();
+		minimumY = 0.0f;
+		hasPositionBounds = false;
 	}
 };
 
@@ -857,9 +888,11 @@ struct VegetationWorld {
 				else if (modelIndex == 4)
 					scale = 0.32f + scaleRandom * 0.28f;
 
+				const float y = -10.0f + 0.03f -
+					models[modelIndex].minimumY * scale;
 				chunk.instances.push_back({
 					modelIndex,
-					glm::vec3(x, -10.0f, z),
+					glm::vec3(x, y, z),
 					randomGrid(seedX, seedZ, 0x94d049bbu) * 6.2831853f,
 					scale
 				});
