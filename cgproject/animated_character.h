@@ -46,6 +46,7 @@ struct AnimatedCharacter {
 	GLint nearShadowMapID = -1;
 	GLint farShadowMapID = -1;
 	GLint cameraPositionID = -1;
+	GLint cameraForwardID = -1;
 	GLint hasShadowMapsID = -1;
 	GLuint programID = 0;
 	glm::vec4 baseColorFactor = glm::vec4(1.0f);
@@ -654,6 +655,7 @@ struct AnimatedCharacter {
 		nearShadowMapID = glGetUniformLocation(programID, "nearShadowMap");
 		farShadowMapID = glGetUniformLocation(programID, "farShadowMap");
 		cameraPositionID = glGetUniformLocation(programID, "cameraPosition");
+		cameraForwardID = glGetUniformLocation(programID, "cameraForward");
 		hasShadowMapsID = glGetUniformLocation(programID, "hasShadowMaps");
 		glUseProgram(programID);
 		glUniform1i(baseColorTextureLocationID, 0);
@@ -829,6 +831,7 @@ struct AnimatedCharacter {
 		const glm::mat4& nearLightSpaceMatrix,
 		const glm::mat4& farLightSpaceMatrix,
 		const glm::vec3& cameraPosition,
+		const glm::vec3& cameraForward,
 		GLuint nearShadowTextureID, GLuint farShadowTextureID,
 		const glm::vec3& lightPosition, const glm::vec3& lightIntensity) {
 		glUseProgram(programID);
@@ -842,6 +845,7 @@ struct AnimatedCharacter {
 		glUniformMatrix4fv(farLightSpaceMatrixID, 1, GL_FALSE,
 			&farLightSpaceMatrix[0][0]);
 		glUniform3fv(cameraPositionID, 1, &cameraPosition[0]);
+		glUniform3fv(cameraForwardID, 1, &cameraForward[0]);
 		glUniform4fv(baseColorFactorID, 1, &baseColorFactor[0]);
 		glUniform1i(hasBaseColorTextureID,
 			baseColorTextureID != 0 ? 1 : 0);

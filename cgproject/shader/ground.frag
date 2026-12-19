@@ -14,6 +14,7 @@ uniform sampler2D skyboxMap;
 uniform sampler2D nearShadowMap;
 uniform sampler2D farShadowMap;
 uniform vec3 cameraPosition;
+uniform vec3 cameraForward;
 uniform vec3 lightPosition;
 uniform vec3 lightIntensity;
 uniform float textureTileSize;
@@ -113,17 +114,18 @@ void main() {
     vec3 radiance = baseColor * 0.08 +
         baseColor * lightIntensity * diffuse / distanceSquared +
         vec3(specular);
-    float cameraDistance = length(worldPosition.xz - cameraPosition.xz);
+    float cameraViewDepth = dot(
+        worldPosition - cameraPosition, cameraForward);
     float shadow;
-    if (cameraDistance <= 85.0) {
+    if (cameraViewDepth <= 85.0) {
         shadow = shadowVisibility(nearLightSpacePosition, 0);
     } else {
         float farShadow = shadowVisibility(farLightSpacePosition, 1);
-        if (cameraDistance < 115.0) {
+        if (cameraViewDepth < 115.0) {
             float nearShadow =
                 shadowVisibility(nearLightSpacePosition, 0);
             shadow = mix(nearShadow, farShadow,
-                smoothstep(85.0, 115.0, cameraDistance));
+                smoothstep(85.0, 115.0, cameraViewDepth));
         } else {
             shadow = farShadow;
         }

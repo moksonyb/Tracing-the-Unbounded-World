@@ -804,6 +804,7 @@ struct VegetationWorld {
 	GLint nearShadowMapID = -1;
 	GLint farShadowMapID = -1;
 	GLint cameraPositionID = -1;
+	GLint cameraForwardID = -1;
 	GLint lightPositionID = -1;
 	GLint lightIntensityID = -1;
 
@@ -828,6 +829,7 @@ struct VegetationWorld {
 		nearShadowMapID = glGetUniformLocation(programID, "nearShadowMap");
 		farShadowMapID = glGetUniformLocation(programID, "farShadowMap");
 		cameraPositionID = glGetUniformLocation(programID, "cameraPosition");
+		cameraForwardID = glGetUniformLocation(programID, "cameraForward");
 		lightPositionID = glGetUniformLocation(programID, "lightPosition");
 		lightIntensityID = glGetUniformLocation(programID, "lightIntensity");
 		glUseProgram(programID);
@@ -935,6 +937,7 @@ struct VegetationWorld {
 	}
 
 	void render(const glm::mat4& cameraMatrix, const glm::vec3& camera,
+		const glm::vec3& cameraForward,
 		const glm::mat4& nearLightSpaceMatrix,
 		const glm::mat4& farLightSpaceMatrix,
 		GLuint nearShadowTexture, GLuint farShadowTexture,
@@ -946,6 +949,7 @@ struct VegetationWorld {
 		glUniformMatrix4fv(farLightSpaceMatrixID, 1, GL_FALSE,
 			&farLightSpaceMatrix[0][0]);
 		glUniform3fv(cameraPositionID, 1, &camera[0]);
+		glUniform3fv(cameraForwardID, 1, &cameraForward[0]);
 		glUniform3fv(lightPositionID, 1, &lightPosition[0]);
 		glUniform3fv(lightIntensityID, 1, &lightIntensity[0]);
 		glActiveTexture(GL_TEXTURE5);
@@ -1013,6 +1017,7 @@ struct GroundPlane {
 	GLint mvpMatrixID = -1;
 	GLint modelMatrixID = -1;
 	GLint cameraPositionID = -1;
+	GLint cameraForwardID = -1;
 	GLint diffuseMapID = -1;
 	GLint normalMapID = -1;
 	GLint roughnessMapID = -1;
@@ -1079,6 +1084,7 @@ struct GroundPlane {
 		mvpMatrixID = glGetUniformLocation(programID, "MVP");
 		modelMatrixID = glGetUniformLocation(programID, "Model");
 		cameraPositionID = glGetUniformLocation(programID, "cameraPosition");
+		cameraForwardID = glGetUniformLocation(programID, "cameraForward");
 		diffuseMapID = glGetUniformLocation(programID, "diffuseMap");
 		normalMapID = glGetUniformLocation(programID, "normalMap");
 		roughnessMapID = glGetUniformLocation(programID, "roughnessMap");
@@ -1106,6 +1112,7 @@ struct GroundPlane {
 	}
 
 	void render(const glm::mat4& viewProjection, const glm::vec3& camera,
+		const glm::vec3& cameraForward,
 		const glm::mat4& nearLightSpaceMatrix,
 		const glm::mat4& farLightSpaceMatrix,
 		GLuint nearShadowTexture, GLuint farShadowTexture,
@@ -1137,6 +1144,7 @@ struct GroundPlane {
 		glUniformMatrix4fv(farLightSpaceMatrixID, 1, GL_FALSE,
 			&farLightSpaceMatrix[0][0]);
 		glUniform3fv(cameraPositionID, 1, &camera[0]);
+		glUniform3fv(cameraForwardID, 1, &cameraForward[0]);
 		glUniform3fv(lightPositionID, 1, &lightPosition[0]);
 		glUniform3fv(lightIntensityID, 1, &lightIntensity[0]);
 		glUniform1i(diffuseMapID, 0);
@@ -1514,14 +1522,17 @@ int main(void)
 		skybox.render(viewProjection);
 		glEnable(GL_CULL_FACE);
 		glDepthMask(GL_TRUE);
-		ground.render(viewProjection, cameraPosition, nearLightSpaceMatrix,
+		ground.render(viewProjection, cameraPosition, cameraFront,
+			nearLightSpaceMatrix,
 			farLightSpaceMatrix, shadowMap.nearDepthTextureID,
 			shadowMap.farDepthTextureID, lightPosition, sceneLightIntensity);
-		vegetation.render(viewProjection, cameraPosition, nearLightSpaceMatrix,
+		vegetation.render(viewProjection, cameraPosition, cameraFront,
+			nearLightSpaceMatrix,
 			farLightSpaceMatrix, shadowMap.nearDepthTextureID,
 			shadowMap.farDepthTextureID, lightPosition, sceneLightIntensity);
 		character.render(viewProjection, characterTransform,
 			nearLightSpaceMatrix, farLightSpaceMatrix, cameraPosition,
+			cameraFront,
 			shadowMap.nearDepthTextureID, shadowMap.farDepthTextureID,
 			lightPosition, sceneLightIntensity);
 

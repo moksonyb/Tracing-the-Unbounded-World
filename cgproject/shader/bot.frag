@@ -11,6 +11,7 @@ out vec3 finalColor;
 uniform vec3 lightPosition;
 uniform vec3 lightIntensity;
 uniform vec3 cameraPosition;
+uniform vec3 cameraForward;
 uniform sampler2D baseColorTexture;
 uniform int hasBaseColorTexture;
 uniform vec4 baseColorFactor;
@@ -58,16 +59,17 @@ void main()
 		: directLight;
 	float shadow = 1.0;
 	if (hasShadowMaps != 0) {
-		float cameraDistance = length(worldPosition.xz - cameraPosition.xz);
-		if (cameraDistance <= 85.0) {
+		float cameraViewDepth =
+			dot(worldPosition - cameraPosition, cameraForward);
+		if (cameraViewDepth <= 85.0) {
 			shadow = shadowVisibility(nearLightSpacePosition, 0);
 		} else {
 			float farShadow = shadowVisibility(farLightSpacePosition, 1);
-			if (cameraDistance < 115.0) {
+			if (cameraViewDepth < 115.0) {
 				float nearShadow =
 					shadowVisibility(nearLightSpacePosition, 0);
 				shadow = mix(nearShadow, farShadow,
-					smoothstep(85.0, 115.0, cameraDistance));
+					smoothstep(85.0, 115.0, cameraViewDepth));
 			} else {
 				shadow = farShadow;
 			}
