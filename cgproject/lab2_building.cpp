@@ -715,16 +715,153 @@ struct GLTFModel {
 		size_t indexOffset = 0;
 		glm::mat4 nodeTransform = glm::mat4(1.0f);
 		glm::vec4 baseColor = glm::vec4(1.0f);
+		glm::vec3 rayBaseColor = glm::vec3(1.0f);
 		bool hasTexture = false;
 	};
 
 	std::vector<Primitive> primitives;
+	std::vector<SoftwareRayTriangle> rayTriangles;
+	SoftwareTriangleBVH rayBVH;
 	std::vector<GLuint> buffers;
 	std::vector<GLuint> vertexArrays;
 	std::vector<GLuint> textures;
 	std::vector<GLuint> texturesByImage;
+	std::vector<glm::vec3> textureAverages;
 	float minimumY = 0.0f;
 	bool hasPositionBounds = false;
+	float rayBoundingRadius = 0.0f;
+
+	bool traceRay(const glm::vec3& origin, const glm::vec3& direction,
+		float maxDistance, float& hitDistance, glm::vec3& hitColor,
+		float minDistance = 0.001f) const {
+		return rayBVH.trace(rayTriangles, origin, direction,
+			maxDistance, hitDistance, hitColor, minDistance);
+	}
+
+	bool readIndex(const tinygltf::Model& model,
+		const tinygltf::Accessor& accessor, size_t index,
+		uint32_t& value) const {
+		if (accessor.bufferView < 0 ||
+			static_cast<size_t>(accessor.bufferView) >= model.bufferViews.size())
+			return false;
+		const tinygltf::BufferView& view =
+			model.bufferViews[accessor.bufferView];
+		if (view.buffer < 0 ||
+			static_cast<size_t>(view.buffer) >= model.buffers.size())
+			return false;
+		const tinygltf::Buffer& buffer = model.buffers[view.buffer];
+		const int stride = accessor.ByteStride(view);
+		size_t componentSize = 0;
+		switch (accessor.componentType) {
+		case TINYGLTF_COMPONENT_TYPE_UNSIGNED_BYTE:
+			componentSize = sizeof(uint8_t);
+			break;
+		case TINYGLTF_COMPONENT_TYPE_UNSIGNED_SHORT:
+			componentSize = sizeof(uint16_t);
+			break;
+		case TINYGLTF_COMPONENT_TYPE_UNSIGNED_INT:
+			componentSize = sizeof(uint32_t);
+			break;
+		default:
+			return false;
+		}
+		if (stride < 0 || static_cast<size_t>(stride) < componentSize ||
+			view.byteOffset + accessor.byteOffset +
+				index * static_cast<size_t>(stride) + componentSize >
+				buffer.data.size())
+			return false;
+		const unsigned char* data = buffer.data.data() + view.byteOffset +
+			accessor.byteOffset + index * static_cast<size_t>(stride);
+		switch (accessor.componentType) {
+		case TINYGLTF_COMPONENT_TYPE_UNSIGNED_BYTE:
+			value = *data;
+			break;
+		case TINYGLTF_COMPONENT_TYPE_UNSIGNED_SHORT: {
+			uint16_t shortValue;
+			std::memcpy(&shortValue, data, sizeof(shortValue));
+			value = shortValue;
+			break;
+		}
+		case TINYGLTF_COMPONENT_TYPE_UNSIGNED_INT:
+			std::memcpy(&value, data, sizeof(value));
+			break;
+		default:
+			return false;
+		}
+		return true;
+	}
+
+	bool captureRayTriangles(const tinygltf::Model& model,
+		const tinygltf::Primitive& source, const glm::mat4& nodeTransform,
+		const glm::vec3& color, std::vector<SoftwareRayTriangle>& triangles) {
+		const auto positionIt = source.attributes.find("POSITION");
+		if (positionIt == source.attributes.end() || source.indices < 0 ||
+			static_cast<size_t>(source.indices) >= model.accessors.size() ||
+			(source.mode >= 0 && source.mode != TINYGLTF_MODE_TRIANGLES))
+			return true;
+		const int positionIndex = positionIt->second;
+		if (positionIndex < 0 ||
+			static_cast<size_t>(positionIndex) >= model.accessors.size())
+			return false;
+		const tinygltf::Accessor& positions = model.accessors[positionIndex];
+		const tinygltf::Accessor& indices = model.accessors[source.indices];
+		if (positions.count == 0)
+			return true;
+		if (positions.type != TINYGLTF_TYPE_VEC3 ||
+			positions.componentType != TINYGLTF_COMPONENT_TYPE_FLOAT ||
+			positions.bufferView < 0 ||
+			static_cast<size_t>(positions.bufferView) >= model.bufferViews.size())
+			return true;
+		const tinygltf::BufferView& positionView =
+			model.bufferViews[positions.bufferView];
+		if (positionView.buffer < 0 ||
+			static_cast<size_t>(positionView.buffer) >= model.buffers.size())
+			return false;
+		const tinygltf::Buffer& positionBuffer =
+			model.buffers[positionView.buffer];
+		const int positionStride = positions.ByteStride(positionView);
+		if (positionStride < static_cast<int>(sizeof(float) * 3))
+			return false;
+		const size_t positionStart =
+			positionView.byteOffset + positions.byteOffset;
+		if (positionStart + (positions.count - 1) *
+			static_cast<size_t>(positionStride) + sizeof(float) * 3 >
+			positionBuffer.data.size())
+			return false;
+
+		std::vector<glm::vec3> vertices(positions.count);
+		for (size_t i = 0; i < positions.count; ++i) {
+			float components[3];
+			std::memcpy(components, positionBuffer.data.data() + positionStart +
+				i * static_cast<size_t>(positionStride), sizeof(components));
+			const glm::vec4 transformed = nodeTransform *
+				glm::vec4(components[0], components[1], components[2], 1.0f);
+			vertices[i] = glm::vec3(transformed);
+			rayBoundingRadius = std::max(rayBoundingRadius,
+				glm::length(vertices[i]));
+		}
+
+		if (indices.count % 3 != 0)
+			return true;
+		for (size_t i = 0; i < indices.count; i += 3) {
+			uint32_t triangleIndices[3];
+			if (!readIndex(model, indices, i, triangleIndices[0]) ||
+				!readIndex(model, indices, i + 1, triangleIndices[1]) ||
+				!readIndex(model, indices, i + 2, triangleIndices[2]))
+				return false;
+			if (triangleIndices[0] >= vertices.size() ||
+				triangleIndices[1] >= vertices.size() ||
+				triangleIndices[2] >= vertices.size())
+				return false;
+			SoftwareRayTriangle triangle;
+			triangle.vertices[0] = vertices[triangleIndices[0]];
+			triangle.vertices[1] = vertices[triangleIndices[1]];
+			triangle.vertices[2] = vertices[triangleIndices[2]];
+			triangle.baseColor = color;
+			triangles.push_back(triangle);
+		}
+		return true;
+	}
 
 	GLuint loadBaseColorTexture(const tinygltf::Model& model, int materialIndex) {
 		if (materialIndex < 0 ||
@@ -747,6 +884,21 @@ struct GLTFModel {
 		if (image.image.empty() || image.bits != 8 ||
 			image.width <= 0 || image.height <= 0)
 			return 0;
+		glm::vec3 average(0.0f);
+		const size_t pixelCount =
+			static_cast<size_t>(image.width) * image.height;
+		for (size_t pixel = 0; pixel < pixelCount; ++pixel) {
+			const size_t offset = pixel * image.component;
+			const float red = image.image[offset] / 255.0f;
+			const float green = image.component >= 3
+				? image.image[offset + 1] / 255.0f : red;
+			const float blue = image.component >= 3
+				? image.image[offset + 2] / 255.0f : red;
+			average += glm::vec3(std::pow(red, 2.2f),
+				std::pow(green, 2.2f), std::pow(blue, 2.2f));
+		}
+		textureAverages[imageIndex] = average /
+			static_cast<float>(pixelCount);
 
 		GLenum format = 0;
 		GLenum internalFormat = 0;
@@ -894,6 +1046,25 @@ struct GLTFModel {
 							color[0], color[1], color[2], color[3]);
 					primitive.texture = loadBaseColorTexture(model, source.material);
 					primitive.hasTexture = primitive.texture != 0;
+					primitive.rayBaseColor = glm::vec3(primitive.baseColor);
+					const int textureIndex = model.materials[source.material]
+						.pbrMetallicRoughness.baseColorTexture.index;
+					if (textureIndex >= 0 &&
+						static_cast<size_t>(textureIndex) < model.textures.size()) {
+						const int imageIndex = model.textures[textureIndex].source;
+						if (imageIndex >= 0 &&
+							static_cast<size_t>(imageIndex) <
+								textureAverages.size())
+							primitive.rayBaseColor *=
+								textureAverages[imageIndex];
+					}
+				}
+				if (!captureRayTriangles(model, source, nodeTransform,
+					primitive.rayBaseColor, rayTriangles)) {
+					std::cerr << "Failed to capture software ray geometry."
+						<< std::endl;
+					glDeleteVertexArrays(1, &vertexArray);
+					return false;
 				}
 				primitives.push_back(primitive);
 				vertexArrays.push_back(vertexArray);
@@ -921,6 +1092,7 @@ struct GLTFModel {
 			std::cerr << "GLB warning for " << path << ": " << warning << std::endl;
 
 		texturesByImage.resize(model.images.size(), 0);
+		textureAverages.resize(model.images.size(), glm::vec3(1.0f));
 		buffers.resize(model.bufferViews.size(), 0);
 		for (size_t i = 0; i < model.bufferViews.size(); ++i) {
 			const tinygltf::BufferView& view = model.bufferViews[i];
@@ -957,6 +1129,7 @@ struct GLTFModel {
 			cleanup();
 			return false;
 		}
+		rayBVH.build(rayTriangles);
 		glBindVertexArray(0);
 		return true;
 	}
@@ -1005,12 +1178,16 @@ struct GLTFModel {
 		if (!textures.empty())
 			glDeleteTextures(static_cast<GLsizei>(textures.size()), textures.data());
 		primitives.clear();
+		rayTriangles.clear();
+		rayBVH = SoftwareTriangleBVH();
 		vertexArrays.clear();
 		buffers.clear();
 		textures.clear();
 		texturesByImage.clear();
+		textureAverages.clear();
 		minimumY = 0.0f;
 		hasPositionBounds = false;
+		rayBoundingRadius = 0.0f;
 	}
 };
 
@@ -1151,6 +1328,7 @@ struct VegetationWorld {
 				candidates.push_back(std::make_pair(dx * dx + dz * dz,
 					std::make_pair(x, z)));
 			}
+
 		}
 		std::sort(candidates.begin(), candidates.end());
 		if (candidates.size() > maxChunkCount)
