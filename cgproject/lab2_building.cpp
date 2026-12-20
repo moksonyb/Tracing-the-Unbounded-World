@@ -26,9 +26,12 @@
 #include <iomanip>
 #include <sstream>
 #include <exception>
+#include <atomic>
 #include <cstring>
 #include <algorithm>
 #include <cmath>
+#include <system_error>
+#include <thread>
 #define _USE_MATH_DEFINES
 #include <math.h>
 
@@ -665,6 +668,42 @@ public:
 		return hit;
 	}
 };
+
+template <typename RowFunction>
+static void parallelForRows(int rowCount, const RowFunction& processRow) {
+	if (rowCount <= 0)
+		return;
+	std::atomic<int> nextRow(0);
+	const auto workerFunction = [&]() {
+		int row = nextRow.fetch_add(1, std::memory_order_relaxed);
+		while (row < rowCount) {
+			processRow(row);
+			row = nextRow.fetch_add(1, std::memory_order_relaxed);
+		}
+	};
+	const unsigned int availableThreads =
+		std::thread::hardware_concurrency();
+	const unsigned int workerCount = std::max(1u,
+		std::min(8u, availableThreads == 0 ? 1u : availableThreads));
+	std::vector<std::thread> workers;
+	workers.reserve(workerCount - 1);
+	try {
+		for (unsigned int worker = 1; worker < workerCount; ++worker)
+			workers.push_back(std::thread(workerFunction));
+	} catch (const std::system_error& error) {
+		for (std::thread& worker : workers)
+			if (worker.joinable())
+				worker.join();
+		nextRow.store(0, std::memory_order_relaxed);
+		std::cerr << "Could not start worker threads: " << error.what()
+			<< ". Processing rows serially." << std::endl;
+		workerFunction();
+		return;
+	}
+	workerFunction();
+	for (std::thread& worker : workers)
+		worker.join();
+}
 
 struct GLTFModel {
 	struct Primitive {
