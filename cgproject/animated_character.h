@@ -25,6 +25,11 @@
 #define BUFFER_OFFSET(i) ((char *)NULL + (i))
 #endif
 
+struct SoftwareRayTriangle {
+	glm::vec3 vertices[3];
+	glm::vec3 baseColor;
+};
+
 struct AnimatedCharacter {
 	static const size_t maxJointCount = 52;
 
