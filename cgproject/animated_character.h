@@ -12,7 +12,9 @@
 #include <render/shader.h>
 
 #include <algorithm>
+#include <array>
 #include <cassert>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <iostream>
@@ -55,6 +57,7 @@ struct AnimatedCharacter {
 	GLint hasShadowMapsID = -1;
 	GLuint programID = 0;
 	glm::vec4 baseColorFactor = glm::vec4(1.0f);
+	glm::vec3 rayBaseColor = glm::vec3(1.0f);
 	size_t animationIndex = 0;
 
 	tinygltf::Model model;
@@ -533,6 +536,7 @@ struct AnimatedCharacter {
 				static_cast<float>(pbr.baseColorFactor[2]),
 				static_cast<float>(pbr.baseColorFactor[3]));
 		}
+		rayBaseColor = glm::vec3(baseColorFactor);
 		const int textureIndex = pbr.baseColorTexture.index;
 		if (textureIndex < 0)
 			return true;
@@ -557,6 +561,22 @@ struct AnimatedCharacter {
 				<< std::endl;
 			return false;
 		}
+		glm::vec3 textureAverage(0.0f);
+		const size_t pixelCount =
+			static_cast<size_t>(image.width) * image.height;
+		for (size_t pixel = 0; pixel < pixelCount; ++pixel) {
+			const size_t offset =
+				pixel * static_cast<size_t>(image.component);
+			const float red = image.image[offset] / 255.0f;
+			const float green = image.component >= 3
+				? image.image[offset + 1] / 255.0f : red;
+			const float blue = image.component >= 3
+				? image.image[offset + 2] / 255.0f : red;
+			textureAverage += glm::vec3(std::pow(red, 2.2f),
+				std::pow(green, 2.2f), std::pow(blue, 2.2f));
+		}
+		rayBaseColor = glm::vec3(baseColorFactor) *
+			(textureAverage / static_cast<float>(pixelCount));
 
 		const GLenum formats[] = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
 		const GLint internalFormats[] = {
@@ -875,6 +895,214 @@ struct AnimatedCharacter {
 		glActiveTexture(GL_TEXTURE0);
 		// Draw the GLTF model
 		drawModel(primitiveObjects, model);
+	}
+
+	bool readRayIndex(const tinygltf::Accessor& accessor, size_t index,
+		uint32_t& value) const {
+		if (accessor.bufferView < 0 ||
+			static_cast<size_t>(accessor.bufferView) >= model.bufferViews.size())
+			return false;
+		const tinygltf::BufferView& view =
+			model.bufferViews[accessor.bufferView];
+		if (view.buffer < 0 ||
+			static_cast<size_t>(view.buffer) >= model.buffers.size())
+			return false;
+		const tinygltf::Buffer& buffer = model.buffers[view.buffer];
+		const int stride = accessor.ByteStride(view);
+		size_t componentSize = 0;
+		switch (accessor.componentType) {
+		case TINYGLTF_COMPONENT_TYPE_UNSIGNED_BYTE:
+			componentSize = sizeof(uint8_t);
+			break;
+		case TINYGLTF_COMPONENT_TYPE_UNSIGNED_SHORT:
+			componentSize = sizeof(uint16_t);
+			break;
+		case TINYGLTF_COMPONENT_TYPE_UNSIGNED_INT:
+			componentSize = sizeof(uint32_t);
+			break;
+		default:
+			return false;
+		}
+		if (stride < 0 || static_cast<size_t>(stride) < componentSize ||
+			view.byteOffset + accessor.byteOffset +
+				index * static_cast<size_t>(stride) + componentSize >
+				buffer.data.size())
+			return false;
+		const unsigned char* data = buffer.data.data() + view.byteOffset +
+			accessor.byteOffset + index * static_cast<size_t>(stride);
+		if (accessor.componentType == TINYGLTF_COMPONENT_TYPE_UNSIGNED_BYTE)
+			value = *data;
+		else if (accessor.componentType ==
+			TINYGLTF_COMPONENT_TYPE_UNSIGNED_SHORT) {
+			uint16_t shortValue;
+			std::memcpy(&shortValue, data, sizeof(shortValue));
+			value = shortValue;
+		} else {
+			std::memcpy(&value, data, sizeof(value));
+		}
+		return true;
+	}
+
+	bool readRayAttribute(const tinygltf::Accessor& accessor, size_t index,
+		size_t component, float& value) const {
+		if (accessor.bufferView < 0 ||
+			static_cast<size_t>(accessor.bufferView) >= model.bufferViews.size())
+			return false;
+		const tinygltf::BufferView& view =
+			model.bufferViews[accessor.bufferView];
+		if (view.buffer < 0 ||
+			static_cast<size_t>(view.buffer) >= model.buffers.size())
+			return false;
+		const tinygltf::Buffer& buffer = model.buffers[view.buffer];
+		const size_t componentCount =
+			accessor.type == TINYGLTF_TYPE_VEC4 ? 4 :
+			accessor.type == TINYGLTF_TYPE_VEC3 ? 3 :
+			accessor.type == TINYGLTF_TYPE_VEC2 ? 2 : 1;
+		if (component >= componentCount)
+			return false;
+		size_t componentSize = 0;
+		switch (accessor.componentType) {
+		case TINYGLTF_COMPONENT_TYPE_BYTE:
+		case TINYGLTF_COMPONENT_TYPE_UNSIGNED_BYTE:
+			componentSize = sizeof(uint8_t);
+			break;
+		case TINYGLTF_COMPONENT_TYPE_SHORT:
+		case TINYGLTF_COMPONENT_TYPE_UNSIGNED_SHORT:
+			componentSize = sizeof(uint16_t);
+			break;
+		case TINYGLTF_COMPONENT_TYPE_UNSIGNED_INT:
+			componentSize = sizeof(uint32_t);
+			break;
+		case TINYGLTF_COMPONENT_TYPE_FLOAT:
+			componentSize = sizeof(float);
+			break;
+		default:
+			return false;
+		}
+		const int stride = accessor.ByteStride(view);
+		if (stride < 0 || static_cast<size_t>(stride) <
+			componentCount * componentSize)
+			return false;
+		const size_t offset = view.byteOffset + accessor.byteOffset +
+			index * static_cast<size_t>(stride) + component * componentSize;
+		if (offset + componentSize > buffer.data.size())
+			return false;
+		return readAnimationComponent(accessor.componentType,
+			accessor.normalized, buffer.data.data() + offset, value);
+	}
+
+	bool collectRayTriangles(const glm::mat4& modelMatrix,
+		std::vector<SoftwareRayTriangle>& triangles) const {
+		for (const tinygltf::Mesh& mesh : model.meshes) {
+			for (const tinygltf::Primitive& primitive : mesh.primitives) {
+				const auto positionIt = primitive.attributes.find("POSITION");
+				if (positionIt == primitive.attributes.end() ||
+					primitive.indices < 0 ||
+					static_cast<size_t>(primitive.indices) >= model.accessors.size() ||
+					(primitive.mode >= 0 &&
+						primitive.mode != TINYGLTF_MODE_TRIANGLES))
+					continue;
+				const tinygltf::Accessor& positions =
+					model.accessors[positionIt->second];
+				const tinygltf::Accessor& indices =
+					model.accessors[primitive.indices];
+				if (positions.componentType != TINYGLTF_COMPONENT_TYPE_FLOAT ||
+					positions.type != TINYGLTF_TYPE_VEC3 ||
+					positions.bufferView < 0 ||
+					static_cast<size_t>(positions.bufferView) >=
+						model.bufferViews.size())
+					continue;
+				const tinygltf::BufferView& positionView =
+					model.bufferViews[positions.bufferView];
+				const tinygltf::Buffer& positionBuffer =
+					model.buffers[positionView.buffer];
+				const int positionStride = positions.ByteStride(positionView);
+				if (positionStride < static_cast<int>(sizeof(float) * 3))
+					return false;
+				const size_t positionStart =
+					positionView.byteOffset + positions.byteOffset;
+				if (positions.count > 0 &&
+					positionStart + (positions.count - 1) *
+						static_cast<size_t>(positionStride) +
+						sizeof(float) * 3 > positionBuffer.data.size())
+					return false;
+
+				const auto jointsIt = primitive.attributes.find("JOINTS_0");
+				const auto weightsIt = primitive.attributes.find("WEIGHTS_0");
+				if ((jointsIt != primitive.attributes.end() &&
+					(jointsIt->second < 0 ||
+						static_cast<size_t>(jointsIt->second) >=
+							model.accessors.size())) ||
+					(weightsIt != primitive.attributes.end() &&
+						(weightsIt->second < 0 ||
+							static_cast<size_t>(weightsIt->second) >=
+								model.accessors.size())))
+					return false;
+				const tinygltf::Accessor* joints = jointsIt ==
+					primitive.attributes.end() ? nullptr :
+					&model.accessors[jointsIt->second];
+				const tinygltf::Accessor* weights = weightsIt ==
+					primitive.attributes.end() ? nullptr :
+					&model.accessors[weightsIt->second];
+				if ((joints == nullptr) != (weights == nullptr))
+					return false;
+				if (joints && (joints->type != TINYGLTF_TYPE_VEC4 ||
+					weights->type != TINYGLTF_TYPE_VEC4 ||
+					joints->count < positions.count ||
+					weights->count < positions.count))
+					return false;
+
+				std::vector<glm::vec3> vertices(positions.count);
+				for (size_t i = 0; i < positions.count; ++i) {
+					float values[3];
+					std::memcpy(values, positionBuffer.data.data() +
+						positionStart + i * static_cast<size_t>(positionStride),
+						sizeof(values));
+					glm::vec4 position(values[0], values[1], values[2], 1.0f);
+					if (joints && weights && !skinObjects.empty()) {
+						glm::mat4 skinMatrix(0.0f);
+						for (size_t component = 0; component < 4; ++component) {
+							float jointValue = 0.0f;
+							float weightValue = 0.0f;
+							if (!readRayAttribute(
+								*joints, i, component, jointValue) ||
+								!readRayAttribute(
+									*weights, i, component, weightValue))
+								return false;
+							const size_t jointIndex =
+								static_cast<size_t>(jointValue);
+							if (jointIndex >= skinObjects[0].jointMatrices.size())
+								return false;
+							skinMatrix += weightValue *
+								skinObjects[0].jointMatrices[jointIndex];
+						}
+						position = skinMatrix * position;
+					}
+					vertices[i] = glm::vec3(modelMatrix * position);
+				}
+
+				if (indices.count % 3 != 0)
+					continue;
+				for (size_t i = 0; i < indices.count; i += 3) {
+					uint32_t vertexIndices[3];
+					if (!readRayIndex(indices, i, vertexIndices[0]) ||
+						!readRayIndex(indices, i + 1, vertexIndices[1]) ||
+						!readRayIndex(indices, i + 2, vertexIndices[2]))
+						return false;
+					if (vertexIndices[0] >= vertices.size() ||
+						vertexIndices[1] >= vertices.size() ||
+						vertexIndices[2] >= vertices.size())
+						return false;
+					SoftwareRayTriangle triangle;
+					triangle.vertices[0] = vertices[vertexIndices[0]];
+					triangle.vertices[1] = vertices[vertexIndices[1]];
+					triangle.vertices[2] = vertices[vertexIndices[2]];
+					triangle.baseColor = rayBaseColor;
+					triangles.push_back(triangle);
+				}
+			}
+		}
+		return true;
 	}
 
 	void cleanup() {
