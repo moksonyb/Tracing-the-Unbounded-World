@@ -44,6 +44,7 @@ static glm::vec3 cameraFront(0.0f, 0.0f, -1.0f);
 static const glm::vec3 worldUp(0.0f, 1.0f, 0.0f);
 static float cameraYaw = -90.0f;
 static float cameraPitch = 0.0f;
+static bool softwarePondMode = true;
 static bool firstMouse = true;
 static double lastMouseX = 512.0;
 static double lastMouseY = 384.0;
@@ -2844,6 +2845,31 @@ int main(void)
 		glfwTerminate();
 		return -1;
 	}
+	PondWorld ponds;
+	if (!ponds.initialize(skybox)) {
+		ponds.cleanup();
+		postProcessing.cleanup();
+		character.cleanup();
+		shadowMap.cleanup();
+		vegetation.cleanup();
+		ground.cleanup();
+		skybox.cleanup();
+		glfwTerminate();
+		return -1;
+	}
+	RaytracedShadowPass raytracedShadows;
+	if (!raytracedShadows.initialize(framebufferWidth, framebufferHeight)) {
+		raytracedShadows.cleanup();
+		ponds.cleanup();
+		postProcessing.cleanup();
+		character.cleanup();
+		shadowMap.cleanup();
+		vegetation.cleanup();
+		ground.cleanup();
+		skybox.cleanup();
+		glfwTerminate();
+		return -1;
+	}
 
 	const float characterPathRadius = 100.0f;
 	const float characterPathAngularSpeed = 0.2f;
@@ -2935,14 +2961,23 @@ int main(void)
 			cameraFront,
 			shadowMap.nearDepthTextureID, shadowMap.farDepthTextureID,
 			lightPosition, sceneLightIntensity);
-		postProcessing.render(projectionMatrix);
+		ponds.render(softwarePondMode, viewProjection, projectionMatrix,
+			viewMatrix, cameraPosition, cameraFront, vegetation, character,
+			characterTransform);
+		if (!raytracedShadows.update(softwarePondMode,
+			postProcessing.sceneDepthTextureID, projectionMatrix, viewMatrix,
+			lightPosition, vegetation, character, characterTransform))
+			glfwSetWindowShouldClose(window, GL_TRUE);
+		postProcessing.render(projectionMatrix,
+			raytracedShadows.shadowTextureID);
 
 		++frames;
 		fpsElapsed += deltaTime;
 		if (fpsElapsed >= 1.0) {
 			std::ostringstream title;
 			title << "Lab 2 | FPS: " << std::fixed << std::setprecision(1)
-				<< frames / fpsElapsed;
+				<< frames / fpsElapsed << " | Pond + soft shadows: "
+				<< (softwarePondMode ? "ON" : "OFF") << " (P toggles)";
 			glfwSetWindowTitle(window, title.str().c_str());
 			frames = 0;
 			fpsElapsed = 0.0;
@@ -2952,6 +2987,8 @@ int main(void)
 		glfwPollEvents();
 	}
 
+	ponds.cleanup();
+	raytracedShadows.cleanup();
 	postProcessing.cleanup();
 	shadowMap.cleanup();
 	character.cleanup();
@@ -2968,6 +3005,12 @@ int main(void)
 // Is called whenever a key is pressed/released via GLFW
 void key_callback(GLFWwindow *window, int key, int scancode, int action, int mode)
 {
+	if (key == GLFW_KEY_P && action == GLFW_PRESS) {
+		softwarePondMode = !softwarePondMode;
+		std::cout << "Ray-traced ponds and soft shadows "
+			<< (softwarePondMode ? "enabled" : "disabled") << std::endl;
+	}
+
 	if (key == GLFW_KEY_R && action == GLFW_PRESS) {
 		cameraPosition = glm::vec3(0.0f, 2.0f, 0.0f);
 		cameraYaw = -90.0f;
