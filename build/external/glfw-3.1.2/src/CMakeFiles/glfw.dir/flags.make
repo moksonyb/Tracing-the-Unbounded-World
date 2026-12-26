@@ -6,7 +6,7 @@ OBJC_DEFINES = -D_GLFW_USE_CONFIG_H -Dglfw_EXPORTS
 
 OBJC_INCLUDES = -I"/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glad-3.3/include" -I"/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/src" -I"/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/build/external/glfw-3.1.2/src" -F/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks
 
-OBJC_FLAGSarm64 = -g -std=gnu2x -arch arm64 -fPIC   -Wall -fvisibility=hidden  -fno-common
+OBJC_FLAGSarm64 = -O3 -DNDEBUG -std=gnu2x -arch arm64 -fPIC   -Wall -fvisibility=hidden  -fno-common
 
-OBJC_FLAGS = -g -std=gnu2x -arch arm64 -fPIC   -Wall -fvisibility=hidden  -fno-common
+OBJC_FLAGS = -O3 -DNDEBUG -std=gnu2x -arch arm64 -fPIC   -Wall -fvisibility=hidden  -fno-common
 

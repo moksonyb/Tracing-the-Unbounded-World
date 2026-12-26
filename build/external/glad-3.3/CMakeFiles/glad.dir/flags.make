@@ -6,7 +6,7 @@ C_DEFINES = -Dglad_EXPORTS
 
 C_INCLUDES = -I"/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glad-3.3/include"
 
-C_FLAGSarm64 = -g -arch arm64 -fPIC
+C_FLAGSarm64 = -O3 -DNDEBUG -arch arm64 -fPIC
 
-C_FLAGS = -g -arch arm64 -fPIC
+C_FLAGS = -O3 -DNDEBUG -arch arm64 -fPIC
 

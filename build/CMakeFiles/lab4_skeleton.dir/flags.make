@@ -6,7 +6,7 @@ CXX_DEFINES = -DCGPROJECT_ASSET_DIR="\"/Users/botond/Uni/Y3/Computer Graphics/Pr
 
 CXX_INCLUDES = -I"/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glfw-3.1.2/include" -I"/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glm-0.9.7.1" -I"/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glad-opengl-3.3/include" -I"/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/tinygltf-2.9.3" -I"/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/cgproject" -I"/Users/botond/Uni/Y3/Computer Graphics/Project/Tracing the Unbounded World/external/glad-3.3/include" -F/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks
 
-CXX_FLAGSarm64 = -g -std=gnu++11 -arch arm64
+CXX_FLAGSarm64 = -O3 -DNDEBUG -std=gnu++11 -arch arm64
 
-CXX_FLAGS = -g -std=gnu++11 -arch arm64
+CXX_FLAGS = -O3 -DNDEBUG -std=gnu++11 -arch arm64
 

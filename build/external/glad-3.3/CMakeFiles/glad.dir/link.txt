@@ -1,1 +1,1 @@
-/opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 -g -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o ../../libglad.dylib -install_name @rpath/libglad.dylib CMakeFiles/glad.dir/src/gl.c.o
+/opt/homebrew/bin/aarch64-apple-darwin25-gcc-16 -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o ../../libglad.dylib -install_name @rpath/libglad.dylib CMakeFiles/glad.dir/src/gl.c.o
