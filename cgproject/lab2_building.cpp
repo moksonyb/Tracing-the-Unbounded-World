@@ -49,7 +49,7 @@ static bool firstMouse = true;
 static double lastMouseX = 512.0;
 static double lastMouseY = 384.0;
 static const float mouseSensitivity = 0.1f;
-static const float walkingSpeed = 35.0f;
+static const float walkingSpeed = 60.0f;
 static bool anisotropicFilteringAvailable = false;
 static GLfloat maxTextureAnisotropy = 1.0f;
 
