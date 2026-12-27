@@ -45,6 +45,7 @@ static const glm::vec3 worldUp(0.0f, 1.0f, 0.0f);
 static float cameraYaw = -90.0f;
 static float cameraPitch = 0.0f;
 static bool softwarePondMode = true;
+static bool characterChaseMode = false;
 static bool firstMouse = true;
 static double lastMouseX = 512.0;
 static double lastMouseY = 384.0;
@@ -2871,14 +2872,17 @@ int main(void)
 		return -1;
 	}
 
-	const float characterPathRadius = 100.0f;
-	const float characterPathAngularSpeed = 0.2f;
-	const glm::vec2 characterPathCenter(-characterPathRadius, -45.0f);
-
 	glm::mat4 projectionMatrix = glm::perspective(
 		glm::radians(60.0f),
 		static_cast<float>(framebufferWidth) / framebufferHeight,
 		0.5f, 10000.0f);
+	const glm::vec3 characterSpawnPosition(0.0f, -9.95f, -180.0f);
+	const float characterPathRadius = 100.0f;
+	const float characterPathAngularSpeed = 0.2f;
+	const glm::vec2 characterPathCenter(-100.0f, -45.0f);
+	float characterPathAngle = 0.0f;
+	glm::vec3 characterPosition(0.0f, -9.95f, -45.0f);
+	bool wasCharacterChasing = false;
 	double previousTime = glfwGetTime();
 	double characterAnimationTime = 0.0;
 	double fpsElapsed = 0.0;
@@ -2890,17 +2894,6 @@ int main(void)
 		previousTime = currentTime;
 		characterAnimationTime += deltaTime;
 		character.update(static_cast<float>(characterAnimationTime));
-		const float pathAngle = static_cast<float>(std::fmod(
-			characterAnimationTime * characterPathAngularSpeed,
-			6.28318530718));
-		glm::mat4 characterTransform(1.0f);
-		characterTransform = glm::translate(characterTransform, glm::vec3(
-			characterPathCenter.x + characterPathRadius * std::cos(pathAngle),
-			-9.95f,
-			characterPathCenter.y + characterPathRadius * std::sin(pathAngle)));
-		characterTransform = glm::rotate(characterTransform, -pathAngle,
-			glm::vec3(0.0f, 1.0f, 0.0f));
-		characterTransform = glm::scale(characterTransform, glm::vec3(10.0f));
 
 		glm::vec3 forward(cameraFront.x, 0.0f, cameraFront.z);
 		if (glm::length(forward) > 0.0f)
@@ -2913,6 +2906,48 @@ int main(void)
 		if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) movement -= right;
 		if (glm::length(movement) > 0.0f)
 			cameraPosition += glm::normalize(movement) * walkingSpeed * deltaTime;
+
+		if (characterChaseMode != wasCharacterChasing) {
+			if (characterChaseMode)
+				characterPosition = characterSpawnPosition;
+			wasCharacterChasing = characterChaseMode;
+		}
+
+		characterPathAngle = std::fmod(
+			characterPathAngle + characterPathAngularSpeed * deltaTime,
+			6.28318530718f);
+		float characterYaw = -characterPathAngle;
+		if (characterChaseMode) {
+			glm::vec3 toPlayer(
+				cameraPosition.x - characterPosition.x,
+				0.0f,
+				cameraPosition.z - characterPosition.z);
+			const float distanceToPlayer = glm::length(toPlayer);
+			const float characterStopDistance = 2.0f;
+			const float characterChaseSpeed = 45.0f;
+			if (distanceToPlayer > characterStopDistance) {
+				toPlayer = glm::normalize(toPlayer);
+				const float chaseStep = std::min(
+					characterChaseSpeed * deltaTime,
+					distanceToPlayer - characterStopDistance);
+				characterPosition += toPlayer * chaseStep;
+			}
+			characterYaw = std::atan2(toPlayer.x, toPlayer.z);
+		} else {
+			characterPosition = glm::vec3(
+				characterPathCenter.x +
+					characterPathRadius * std::cos(characterPathAngle),
+				-9.95f,
+				characterPathCenter.y +
+					characterPathRadius * std::sin(characterPathAngle));
+		}
+
+		glm::mat4 characterTransform(1.0f);
+		characterTransform = glm::translate(characterTransform, characterPosition);
+		characterTransform = glm::rotate(characterTransform,
+			characterYaw,
+			glm::vec3(0.0f, 1.0f, 0.0f));
+		characterTransform = glm::scale(characterTransform, glm::vec3(10.0f));
 
 		const glm::mat4 viewMatrix = glm::lookAt(
 			cameraPosition, cameraPosition + cameraFront, worldUp);
@@ -2978,6 +3013,9 @@ int main(void)
 			title << "Lab 2 | FPS: " << std::fixed << std::setprecision(1)
 				<< frames / fpsElapsed << " | Pond + soft shadows: "
 				<< (softwarePondMode ? "ON" : "OFF") << " (P toggles)";
+			title << " | Character: "
+				<< (characterChaseMode ? "chasing" : "circular")
+				<< " (C toggles)";
 			glfwSetWindowTitle(window, title.str().c_str());
 			frames = 0;
 			fpsElapsed = 0.0;
@@ -3005,6 +3043,13 @@ int main(void)
 // Is called whenever a key is pressed/released via GLFW
 void key_callback(GLFWwindow *window, int key, int scancode, int action, int mode)
 {
+	if (key == GLFW_KEY_C && action == GLFW_PRESS) {
+		characterChaseMode = !characterChaseMode;
+		std::cout << "Character "
+			<< (characterChaseMode ? "chasing the player" : "following circular path")
+			<< std::endl;
+	}
+
 	if (key == GLFW_KEY_P && action == GLFW_PRESS) {
 		softwarePondMode = !softwarePondMode;
 		std::cout << "Ray-traced ponds and soft shadows "
