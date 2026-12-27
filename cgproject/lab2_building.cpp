@@ -2942,7 +2942,7 @@ int main(void)
 		shadowMap.end(framebufferWidth, framebufferHeight);
 
 		postProcessing.beginScene();
-		skybox.position = cameraPosition;
+		skybox.position = cameraPosition + glm::vec3(0.0f, 20.0f, 0.0f);
 		glDepthMask(GL_FALSE);
 		glDisable(GL_CULL_FACE);
 		skybox.render(viewProjection);

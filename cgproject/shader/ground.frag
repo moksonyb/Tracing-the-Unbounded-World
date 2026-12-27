@@ -96,7 +96,7 @@ void main() {
         / max(tangentViewDirection.z, 0.15) * (height - 0.5)
         * (0.24 / textureTileSize);
 
-    vec3 baseColor = texture(diffuseMap, materialUV).rgb * color;
+    vec3 baseColor = texture(diffuseMap, materialUV).rgb * color * 1.45;
     vec3 tangentNormal = texture(normalMap, materialUV).rgb * 2.0 - 1.0;
     vec3 normal = normalize(vec3(
         tangentNormal.x, tangentNormal.z, -tangentNormal.y));
