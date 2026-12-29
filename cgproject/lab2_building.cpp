@@ -30,6 +30,7 @@
 #include <cstring>
 #include <algorithm>
 #include <cmath>
+#include <random>
 #include <system_error>
 #include <thread>
 #define _USE_MATH_DEFINES
@@ -2405,6 +2406,7 @@ struct PostProcessing {
 	GLuint ambientOcclusionTextureID = 0;
 	GLuint ambientOcclusionBlurFramebufferID = 0;
 	GLuint ambientOcclusionBlurTextureID = 0;
+	GLuint ambientOcclusionNoiseTextureID = 0;
 	GLuint bloomFramebufferIDs[2] = { 0, 0 };
 	GLuint bloomTextureIDs[2] = { 0, 0 };
 	GLuint fullscreenVertexArrayID = 0;
@@ -2415,6 +2417,8 @@ struct PostProcessing {
 	GLint inverseProjectionMatrixID = -1;
 	GLint projectionMatrixID = -1;
 	GLint depthTexelSizeID = -1;
+	GLint ambientOcclusionKernelSamplesID = -1;
+	GLint ambientOcclusionNoiseScaleID = -1;
 	GLint aoBlurTexelSizeID = -1;
 	GLint aoBlurDirectionID = -1;
 	GLint bloomExtractBrightID = -1;
@@ -2543,6 +2547,10 @@ struct PostProcessing {
 			ambientOcclusionProgramID, "projection");
 		depthTexelSizeID = glGetUniformLocation(
 			ambientOcclusionProgramID, "depthTexelSize");
+		ambientOcclusionKernelSamplesID = glGetUniformLocation(
+			ambientOcclusionProgramID, "samples[0]");
+		ambientOcclusionNoiseScaleID = glGetUniformLocation(
+			ambientOcclusionProgramID, "noiseScale");
 		aoBlurTexelSizeID = glGetUniformLocation(
 			ambientOcclusionBlurProgramID, "aoTexelSize");
 		aoBlurDirectionID = glGetUniformLocation(
@@ -2569,12 +2577,49 @@ struct PostProcessing {
 		glUseProgram(ambientOcclusionProgramID);
 		glUniform1i(glGetUniformLocation(
 			ambientOcclusionProgramID, "depthTexture"), 0);
+		glUniform1i(glGetUniformLocation(
+			ambientOcclusionProgramID, "noiseTexture"), 1);
 		glUniform1f(glGetUniformLocation(
 			ambientOcclusionProgramID, "sampleRadius"), 2.5f);
 		glUniform1f(glGetUniformLocation(
 			ambientOcclusionProgramID, "depthBias"), 0.12f);
 		glUniform1f(glGetUniformLocation(
 			ambientOcclusionProgramID, "strength"), 0.85f);
+		std::mt19937 generator(0x5eedu);
+		std::uniform_real_distribution<float> randomFloat(0.0f, 1.0f);
+		std::vector<float> sampleKernel;
+		sampleKernel.reserve(64 * 3);
+		for (int i = 0; i < 64; ++i) {
+			glm::vec3 sample(
+				randomFloat(generator) * 2.0f - 1.0f,
+				randomFloat(generator) * 2.0f - 1.0f,
+				randomFloat(generator));
+			sample = glm::normalize(sample) * randomFloat(generator);
+			const float fraction = static_cast<float>(i) / 64.0f;
+			const float scale = 0.1f + 0.9f * fraction * fraction;
+			sample *= scale;
+			sampleKernel.push_back(sample.x);
+			sampleKernel.push_back(sample.y);
+			sampleKernel.push_back(sample.z);
+		}
+		glUniform3fv(ambientOcclusionKernelSamplesID, 64,
+			sampleKernel.data());
+
+		std::vector<float> noise;
+		noise.reserve(4 * 4 * 3);
+		for (int i = 0; i < 4 * 4; ++i) {
+			noise.push_back(randomFloat(generator) * 2.0f - 1.0f);
+			noise.push_back(randomFloat(generator) * 2.0f - 1.0f);
+			noise.push_back(0.0f);
+		}
+		glGenTextures(1, &ambientOcclusionNoiseTextureID);
+		glBindTexture(GL_TEXTURE_2D, ambientOcclusionNoiseTextureID);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB16F, 4, 4, 0,
+			GL_RGB, GL_FLOAT, noise.data());
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 		glUseProgram(ambientOcclusionBlurProgramID);
 		glUniform1i(glGetUniformLocation(
 			ambientOcclusionBlurProgramID, "ambientOcclusionTexture"), 0);
@@ -2623,8 +2668,13 @@ struct PostProcessing {
 		glUniformMatrix4fv(projectionMatrixID, 1, GL_FALSE,
 			&projection[0][0]);
 		glUniform2f(depthTexelSizeID, 1.0f / width, 1.0f / height);
+		glUniform2f(ambientOcclusionNoiseScaleID,
+			static_cast<float>(width) / 4.0f,
+			static_cast<float>(height) / 4.0f);
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, sceneDepthTextureID);
+		glActiveTexture(GL_TEXTURE1);
+		glBindTexture(GL_TEXTURE_2D, ambientOcclusionNoiseTextureID);
 		glDrawArrays(GL_TRIANGLES, 0, 3);
 
 		glUseProgram(ambientOcclusionBlurProgramID);
@@ -2693,6 +2743,8 @@ struct PostProcessing {
 	}
 
 	void cleanup() {
+		if (ambientOcclusionNoiseTextureID != 0)
+			glDeleteTextures(1, &ambientOcclusionNoiseTextureID);
 		if (sceneFramebufferID != 0)
 			glDeleteFramebuffers(1, &sceneFramebufferID);
 		if (ambientOcclusionFramebufferID != 0)
@@ -2723,6 +2775,7 @@ struct PostProcessing {
 		ambientOcclusionTextureID = 0;
 		ambientOcclusionBlurFramebufferID = 0;
 		ambientOcclusionBlurTextureID = 0;
+		ambientOcclusionNoiseTextureID = 0;
 		bloomFramebufferIDs[0] = 0;
 		bloomFramebufferIDs[1] = 0;
 		bloomTextureIDs[0] = 0;

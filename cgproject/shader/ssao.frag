@@ -4,9 +4,12 @@ in vec2 textureUV;
 out float ambientOcclusion;
 
 uniform sampler2D depthTexture;
+uniform sampler2D noiseTexture;
 uniform mat4 inverseProjection;
 uniform mat4 projection;
 uniform vec2 depthTexelSize;
+uniform vec2 noiseScale;
+uniform vec3 samples[64];
 uniform float sampleRadius;
 uniform float depthBias;
 uniform float strength;
@@ -46,19 +49,15 @@ void main() {
         ? rightPosition - position : position - leftPosition;
     vec3 verticalDelta = abs(upDepth - depth) < abs(downDepth - depth)
         ? upPosition - position : position - downPosition;
-    vec3 normalCandidate = cross(
-        horizontalDelta, verticalDelta);
+    vec3 normalCandidate = cross(horizontalDelta, verticalDelta);
     vec3 normal = dot(normalCandidate, normalCandidate) > 0.00000001
         ? normalize(normalCandidate) : normalize(-position);
-    vec3 viewDirection = normalize(-position);
-    if (dot(normal, viewDirection) < 0.0)
+    if (dot(normal, -position) < 0.0)
         normal = -normal;
 
-    float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy,
-        vec2(0.06711056, 0.00583715))));
-    float rotation = ign * 6.28318530718;
-    vec3 randomDirection = vec3(cos(rotation), sin(rotation), 0.25);
-    vec3 tangent = randomDirection - normal * dot(randomDirection, normal);
+    vec3 randomVector = texture(
+        noiseTexture, textureUV * noiseScale).xyz;
+    vec3 tangent = randomVector - normal * dot(randomVector, normal);
     if (dot(tangent, tangent) < 0.0001) {
         vec3 axis = abs(normal.z) < 0.9
             ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
@@ -66,24 +65,17 @@ void main() {
     }
     tangent = normalize(tangent);
     vec3 bitangent = cross(normal, tangent);
+    mat3 tangentBasis = mat3(tangent, bitangent, normal);
 
-    const int sampleCount = 12;
     float occlusion = 0.0;
     float effectiveBias = max(depthBias, abs(position.z) * 0.001);
-    for (int i = 0; i < sampleCount; ++i) {
-        float fraction = (float(i) + 0.5) / float(sampleCount);
-        float phi = float(i) * 2.39996323 + rotation;
-        float radial = sqrt(1.0 - fraction * fraction);
-        vec3 kernel = vec3(cos(phi) * radial, sin(phi) * radial, fraction);
-        vec3 sampleDirection = tangent * kernel.x +
-            bitangent * kernel.y + normal * kernel.z;
-        float sampleDistance = sampleRadius *
-            (0.1 + 0.9 * fraction * fraction);
-        vec3 samplePosition = position + sampleDirection * sampleDistance;
-
+    for (int i = 0; i < 64; ++i) {
+        vec3 samplePosition = position +
+            tangentBasis * samples[i] * sampleRadius;
         vec4 clipPosition = projection * vec4(samplePosition, 1.0);
         if (clipPosition.w <= 0.0001)
             continue;
+
         vec3 normalizedPosition = clipPosition.xyz / clipPosition.w;
         if (normalizedPosition.z < -1.0 || normalizedPosition.z > 1.0)
             continue;
@@ -97,19 +89,13 @@ void main() {
             continue;
         vec3 surfacePosition = reconstructViewPosition(sampleUV);
         float rangeWeight = smoothstep(0.0, 1.0,
-            sampleRadius / max(abs(position.z - surfacePosition.z), 0.0001));
-        float depthDifference = surfacePosition.z - samplePosition.z;
-        float occlusionFactor = smoothstep(
-            effectiveBias, effectiveBias * 2.0, depthDifference);
-        occlusion += rangeWeight * occlusionFactor;
+            sampleRadius /
+                max(abs(position.z - surfacePosition.z), 0.0001));
+        float isOccluded = step(
+            samplePosition.z + effectiveBias, surfacePosition.z);
+        occlusion += isOccluded * rangeWeight;
     }
 
-    float viewAngleFade = smoothstep(0.05, 0.3,
-        dot(normal, viewDirection));
-    float distanceFade = 1.0 - smoothstep(40.0, 250.0,
-        abs(position.z));
     ambientOcclusion = clamp(
-        1.0 - strength * viewAngleFade * distanceFade *
-            occlusion / float(sampleCount),
-        0.55, 1.0);
+        1.0 - strength * occlusion / 64.0, 0.55, 1.0);
 }
